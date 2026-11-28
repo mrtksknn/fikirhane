@@ -1,0 +1,283 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Flag, ListChecks, Plus, SearchX, Trash2, UserRound } from "lucide-react";
+import { Alert, Button, ConfirmDialog, DropdownSelect, EmptyState, SearchInput, Skeleton, toast } from "@/components/ui";
+import { formatRange, todayLocalISO } from "@/lib/date";
+import { taskCode } from "@/lib/taskCode";
+import { cn } from "@/lib/utils";
+import { sprintService, taskService } from "@/services";
+import { PRIORITY_LABELS, TASK_PRIORITIES, type ProjectSprint, type TaskStatus, type TeamMember, type TeamTask } from "@/types";
+import { SprintDialog } from "./SprintDialog";
+import { TaskBoard } from "./TaskBoard";
+import { TaskSheet, type TaskSheetProps } from "./TaskSheet";
+
+const ALL = "all";
+const BACKLOG = "backlog";
+
+/** Bugünü kapsayan sprint, yoksa en yakın gelecek, yoksa "tümü" */
+const pickDefaultSprint = (sprints: ProjectSprint[]): string => {
+  const today = todayLocalISO();
+  const active = sprints.find((s) => s.start_date && s.end_date && s.start_date <= today && today <= s.end_date);
+  if (active) return active.id;
+  const next = sprints.find((s) => s.start_date && s.start_date > today);
+  return next?.id ?? ALL;
+};
+
+export interface TasksTabProps {
+  projectId: string;
+  projectTitle: string;
+  members: TeamMember[];
+  myUserId: string;
+  isOwner: boolean;
+  /** Görev sayısı değişince sayfa sayaçları güncellensin */
+  onTasksChanged: () => void;
+}
+
+/** Görevler: sprint seçimi, süzgeçler, kanban, görev paneli */
+export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, members, myUserId, isOwner, onTasksChanged }) => {
+  const [tasks, setTasks] = useState<TeamTask[]>([]);
+  const [sprints, setSprints] = useState<ProjectSprint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const [sprint, setSprint] = useState<string>(ALL);
+  const [mine, setMine] = useState(false);
+  const [priority, setPriority] = useState<string>(ALL);
+  const [area, setArea] = useState<string>(ALL);
+  const [query, setQuery] = useState("");
+
+  const [sheet, setSheet] = useState<TaskSheetProps["open"]>(null);
+  const [sprintDialog, setSprintDialog] = useState(false);
+  const [deleteSprint, setDeleteSprint] = useState(false);
+
+  const load = useCallback(async (initial = false) => {
+    try {
+      const [t, s] = await Promise.all([taskService.getProjectTasks(projectId), sprintService.list(projectId)]);
+      setTasks(t);
+      setSprints(s);
+      if (initial) setSprint(pickDefaultSprint(s));
+      setFailed(null);
+    } catch (err) {
+      setFailed(err instanceof Error ? err.message : "Görevler yüklenemedi.");
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    load(true);
+  }, [load]);
+
+  const areas = useMemo(() => Array.from(new Set(tasks.map((t) => t.area).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr")), [tasks]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase("tr");
+    return tasks.filter(
+      (t) =>
+        (sprint === ALL || (sprint === BACKLOG ? !t.sprint_id : t.sprint_id === sprint)) &&
+        (!mine || t.assignee_id === myUserId) &&
+        (priority === ALL || t.priority === priority) &&
+        (area === ALL || t.area === area) &&
+        (!q || t.title.toLocaleLowerCase("tr").includes(q) || taskCode(projectTitle, t).toLocaleLowerCase("tr").includes(q))
+    );
+  }, [tasks, sprint, mine, priority, area, query, myUserId, projectTitle]);
+
+  const currentSprint = sprints.find((s) => s.id === sprint);
+  const sprintTasks = tasks.filter((t) => (sprint === ALL ? true : sprint === BACKLOG ? !t.sprint_id : t.sprint_id === sprint));
+  const doneCount = sprintTasks.filter((t) => t.status === "Tamamlandı").length;
+  const filtersActive = mine || priority !== ALL || area !== ALL || query.trim() !== "";
+
+  /** Sürükle-bırak / menü: iyimser taşı, hata olursa geri al */
+  const move = async (task: TeamTask, status: TaskStatus) => {
+    const position = Math.max(-1, ...tasks.filter((t) => t.status === status).map((t) => t.position)) + 1;
+    const before = tasks;
+    setTasks((list) => list.map((t) => (t.id === task.id ? { ...t, status, position } : t)));
+    try {
+      await taskService.moveTask(projectId, task.id, status, position);
+      if (status === "Tamamlandı" || task.status === "Tamamlandı") onTasksChanged();
+    } catch (err) {
+      setTasks(before);
+      toast.error(err instanceof Error ? err.message : "Görev taşınamadı.");
+    }
+  };
+
+  const openNew = (status: TaskStatus = "Yapılacak") =>
+    setSheet({ task: null, status, sprintId: sprint !== ALL && sprint !== BACKLOG ? sprint : null });
+
+  const sprintOptions = [
+    { id: ALL, label: "Tüm görevler" },
+    ...sprints.map((s) => ({ id: s.id, label: s.name })),
+    { id: BACKLOG, label: "Sprintsiz görevler" },
+  ];
+
+  if (loading) {
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Görevler yükleniyor">
+        <Skeleton className="h-10 w-1/2" />
+        <div className="grid gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <Alert tone="error">
+        {failed}{" "}
+        <button type="button" onClick={() => load()} className="font-semibold underline">
+          Tekrar dene
+        </button>
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Sprint çubuğu */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <DropdownSelect options={sprintOptions} value={sprint} onChange={setSprint} icon={<Flag className="size-4" />} size="md" />
+          {currentSprint && (currentSprint.start_date || currentSprint.end_date) && (
+            <span className="text-meta tabular-nums text-muted-foreground">{formatRange(currentSprint.start_date, currentSprint.end_date)}</span>
+          )}
+          {isOwner && currentSprint && (
+            <Button variant="ghost" size="icon-sm" aria-label={`${currentSprint.name} sprintini sil`} title="Sprinti sil" onClick={() => setDeleteSprint(true)}>
+              <Trash2 />
+            </Button>
+          )}
+          <span className="text-meta text-muted-foreground">
+            · <span className="font-semibold tabular-nums text-foreground">{doneCount}/{sprintTasks.length}</span> tamamlandı
+          </span>
+        </div>
+        <div className="flex gap-2">
+          {isOwner && (
+            <Button variant="outline" size="sm" leftIcon={<Plus />} onClick={() => setSprintDialog(true)}>
+              Sprint
+            </Button>
+          )}
+          <Button variant="primary" size="sm" leftIcon={<Plus />} onClick={() => openNew()}>
+            Görev ekle
+          </Button>
+        </div>
+      </div>
+      {currentSprint?.goal && <p className="-mt-2 text-sm text-muted-foreground">Hedef: {currentSprint.goal}</p>}
+
+      {/* Süzgeçler */}
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={mine}
+            onClick={() => setMine((m) => !m)}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-meta font-medium transition-colors duration-150",
+              mine ? "border-primary/30 bg-primary-soft text-primary" : "glass-control text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <UserRound className="size-3.5" aria-hidden="true" />
+            Bana atananlar
+          </button>
+          <DropdownSelect
+            options={[{ id: ALL, label: "Tüm öncelikler" }, ...TASK_PRIORITIES.map((p) => ({ id: p, label: PRIORITY_LABELS[p] }))]}
+            value={priority}
+            onChange={setPriority}
+          />
+          {areas.length > 0 && (
+            <DropdownSelect options={[{ id: ALL, label: "Tüm alanlar" }, ...areas.map((a) => ({ id: a, label: a }))]} value={area} onChange={setArea} />
+          )}
+        </div>
+        <SearchInput value={query} onChange={setQuery} placeholder="Görev ya da kod ara" aria-label="Görevlerde ara" size="md" className="lg:max-w-xs" />
+      </div>
+
+      {tasks.length === 0 ? (
+        <EmptyState
+          icon={ListChecks}
+          title="Henüz görev yok"
+          description="İlk görevi ekle; ekip arkadaşların kendine alıp ilerletebilir."
+          action={
+            <Button variant="primary" leftIcon={<Plus />} onClick={() => openNew()}>
+              Görev ekle
+            </Button>
+          }
+        />
+      ) : visible.length === 0 && filtersActive ? (
+        <EmptyState
+          icon={SearchX}
+          title="Bu süzgeçlere uyan görev yok"
+          action={
+            <Button
+              variant="outline"
+              onClick={() => {
+                setMine(false);
+                setPriority(ALL);
+                setArea(ALL);
+                setQuery("");
+              }}
+            >
+              Süzgeçleri temizle
+            </Button>
+          }
+        />
+      ) : (
+        <TaskBoard tasks={visible} projectTitle={projectTitle} onOpen={(t) => setSheet({ task: t, status: t.status, sprintId: t.sprint_id })} onAdd={openNew} onMove={move} />
+      )}
+
+      <TaskSheet
+        open={sheet}
+        projectId={projectId}
+        projectTitle={projectTitle}
+        members={members}
+        sprints={sprints}
+        areas={areas}
+        myUserId={myUserId}
+        isOwner={isOwner}
+        onClose={() => setSheet(null)}
+        onSaved={() => {
+          setSheet(null);
+          load();
+          onTasksChanged();
+        }}
+      />
+
+      <SprintDialog
+        isOpen={sprintDialog}
+        projectId={projectId}
+        existingCount={sprints.length}
+        onClose={() => setSprintDialog(false)}
+        onCreated={(s) => {
+          setSprintDialog(false);
+          setSprints((list) => [...list, s]);
+          setSprint(s.id);
+          toast.success(`${s.name} oluşturuldu.`);
+        }}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteSprint}
+        onClose={() => setDeleteSprint(false)}
+        title="Sprint silinsin mi?"
+        confirmLabel="Sprinti sil"
+        onConfirm={async () => {
+          if (!currentSprint) return false;
+          try {
+            await sprintService.remove(projectId, currentSprint.id);
+            setSprint(ALL);
+            await load();
+            toast.success("Sprint silindi.");
+            return true;
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Sprint silinemedi.");
+            return false;
+          }
+        }}
+      >
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          <span className="font-semibold text-foreground">"{currentSprint?.name}"</span> silinecek. İçindeki görevler silinmez,
+          "Sprintsiz görevler" altına taşınır.
+        </p>
+      </ConfirmDialog>
+    </div>
+  );
+};

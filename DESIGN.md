@@ -1,0 +1,238 @@
+---
+name: FikirHane
+description: Fikirlerin ekipleşip projeye dönüştüğü cam atölye.
+colors:
+  porselen: "hsl(222 45% 97%)"
+  gece-murekkebi: "hsl(225 50% 8%)"
+  murekkep: "hsl(226 48% 11%)"
+  kobalt: "hsl(226 81% 55%)"
+  kobalt-gece: "hsl(227 100% 78%)"
+  kobalt-sis: "hsl(226 92% 95%)"
+  kivilcim: "hsl(39 100% 56%)"
+  kivilcim-gece: "hsl(40 100% 64%)"
+  kivilcim-koyu: "hsl(31 92% 33%)"
+  sis-metin: "hsl(225 18% 34%)"
+  cizgi: "hsl(224 28% 87%)"
+  basari: "hsl(160 64% 28%)"
+  uyari: "hsl(24 84% 38%)"
+  hata: "hsl(352 70% 47%)"
+typography:
+  display:
+    fontFamily: "Bricolage Grotesque Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Bricolage Grotesque Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Bricolage Grotesque Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Instrument Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Instrument Sans Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 600
+    lineHeight: 1.45
+rounded:
+  sm: "10px"
+  md: "12px"
+  lg: "14px"
+  tile: "18px"
+  card: "20px"
+  panel: "24px"
+  sheet: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.kivilcim}"
+    textColor: "{colors.murekkep}"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "0 16px"
+  button-secondary:
+    backgroundColor: "{colors.kobalt-sis}"
+    textColor: "{colors.kobalt}"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "0 16px"
+  button-ghost:
+    textColor: "{colors.sis-metin}"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "0 16px"
+  input:
+    textColor: "{colors.murekkep}"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "8px 12px"
+  card:
+    rounded: "{rounded.panel}"
+    padding: "24px"
+  modal:
+    rounded: "{rounded.sheet}"
+    padding: "28px"
+  badge:
+    rounded: "{rounded.full}"
+    typography: "{typography.label}"
+    padding: "2px 10px"
+---
+
+# Design System: FikirHane
+
+## Overview
+
+**Creative North Star: "Buzlu Atölye"**
+
+FikirHane bir atölyedir: fikirler masaya konur, ekip etrafında toplanır, iş paylaşılır. Arayüz bu atölyenin buzlu cam bölmeleridir. Arkada yavaşça kayan kobalt ve camgöbeği bir aurora vardır; önde her şey cam panellerin üzerinde, net ve okunur durur. Cam derinlik verir, içeriğin önüne geçmez.
+
+Sistem iki ayrı ışıkla çalışır. Gündüz (light) porselen zemin, soğuk ve aydınlık. Gece (dark) mürekkep laciverdi, kendi ışığıyla tasarlanmış; gündüzün ters çevrilmiş hali değildir. İki temada da sıcak renk tek bir yerde parlar: sayfanın ana eylemi.
+
+Uygulama sayfaları (Panom, Projelerim, Proje Detay) **dengeli** yoğunluktadır: gövde yazısı 14px, kart içi boşluk 16–24px. Bilgi sığar ama cam nefes alır. Giriş sayfası daha ferah ve sahnelidir.
+
+**Key Characteristics:**
+- Liquid glass paneller canlı aurora üzerinde: kenar parlaması, kavis ışığı, iç derinlik; statik görsel yok.
+- 60-30-10: porselen/mürekkep zemin, kobalt marka, kıvılcım tek eylem.
+- Bricolage Grotesque başlık, Instrument Sans metin.
+- Yumuşak, büyük köşeler (14–28px); keskin köşe yok.
+- Hareket durumu anlatır, süs değildir; azaltılmış hareket tercihine uyar.
+
+## Colors
+
+Soğuk ve sakin bir zemin, güvenilir bir kobalt marka rengi ve kıvrak bir amber kıvılcım.
+
+### Primary
+- **Kobalt** (light `kobalt` · dark `kobalt-gece`): Marka rengi. Aktif menü, seçili sekme, link, odak halkası, ilerleme çubuğu, ikon vurgusu, aurora ışığı. Ekranın yaklaşık %30'u.
+- **Kobalt Sis** (`kobalt-sis`): Kobaltın yumuşak zemini. İkincil buton, seçili satır, bilgi rozeti.
+
+### Secondary
+- **Kıvılcım** (light `kivilcim` · dark `kivilcim-gece`): Fikrin parladığı an. Sayfa başına tek ana eylem (CTA) ve sayaç rozetleri. Üzerindeki metin her zaman mürekkep.
+- **Koyu Kıvılcım** (`kivilcim-koyu`): Açık zeminde küçük amber metin ya da ikon gerektiğinde (kontrast için).
+
+### Neutral
+- **Porselen** (`porselen`): Light zemin. Hafif mavi beyaz.
+- **Gece Mürekkebi** (`gece-murekkebi`): Dark zemin. Saf siyah değil, derin lacivert.
+- **Mürekkep** (`murekkep`): Light metin; kıvılcım üzerindeki metin.
+- **Sis Metin** (`sis-metin`): İkincil metin. Cam üzerinde ≥ 4.5:1.
+- **Çizgi** (`cizgi`): Kenarlık ve ayırıcı. Cam üstünde yerine ince "hairline" saydam çizgi kullanılır.
+- **Durum** (`basari`, `uyari`, `hata`): Kısık tutulur, orana dahil değildir. Uyarı turuncusu kıvılcımdan bilerek ayrıdır.
+
+### Named Rules
+**The Tek Kıvılcım Rule.** Kıvılcım bir ekranda yalnızca bir eylemde parlar. İkinci bir "önemli" buton kobalt ya da cam olur, asla ikinci bir kıvılcım olmaz.
+
+**The İki Işık Rule.** Her renk token'ı light ve dark için ayrı tanımlanır (`src/styles/tokens.css`). Bileşen `dark:` ile renk yamamaz.
+
+## Typography
+
+**Display Font:** Bricolage Grotesque Variable (ui-sans-serif yedekli)
+**Body Font:** Instrument Sans Variable (ui-sans-serif yedekli)
+
+**Character:** Bricolage başlıklarda biraz karakterli ve sıcak, optik boyutla küçüldükçe sıkılaşır. Instrument Sans metinde sade ve okunaklı; uzun görev listelerinde yormaz.
+
+### Hierarchy
+- **Display** (600, 40px, 1.05, −0.03em): Yalnızca giriş sahnesi ve boş durum başlıkları.
+- **Headline** (600, 28–36px, −0.02em): Sayfa başlığı (Panom, Projelerim, proje adı).
+- **Title** (600, 18px, −0.02em): Kart başlığı, panel başlığı, modal başlığı.
+- **Body** (400, 14px, 1.5): Uygulama içi metin. Okunan uzun paragraf 15px ve en çok 60ch.
+- **Meta** (400–500, 13px): Tarih, sahip, sayaç yanındaki ikincil bilgi.
+- **Label** (600, 11px): Form etiketi, sütun başlığı, rozet. Büyük harf zorlanmaz.
+- **Micro** (600, 10px): Yalnızca sayaç ve mini rozet; cümle yazılmaz.
+
+### Named Rules
+**The Başlık Grotesk Rule.** h1–h3 her zaman Bricolage. Gövde, buton ve form her zaman Instrument Sans. Üçüncü yazı tipi eklenmez.
+
+## Layout
+
+- **Kabuk:** Masaüstünde dar cam menü (72px, yalnız ikon, genişlemez) ve içerik **ekranın ortasında yan yana** durur (`.app-frame` 1260px = menü 72 + aralık 12 + içerik 1176). Menü sayfa kayarken yerinde kalır (sticky). Mobilde üstte ince çubuk, altta cam sekme çubuğu. Aurora tüm ekranın arkasında sabittir.
+- **İçerik genişliği:** en çok 1176px (`max-w-desktop`), yatay boşluk 16px (mobil) / 24px (masaüstü).
+- **Ritim:** 4px tabanlı. Kart içi 16–24px, kartlar arası 16px, bölümler arası 32px.
+- **Kırılımlar:** Tailwind varsayılanları (sm 640, md 768, lg 1024, xl 1280). Dar menü md ve üstünde görünür.
+- **Formlar:** Tek sütun, en çok 420px (`max-w-form`). Modal 520px, geniş modal 720px.
+- Yatay kaydırma yoktur; uzun sekme ve çip satırları gizli kaydırma çubuğuyla kayar.
+
+## Elevation & Depth
+
+Derinlik üç katmandan gelir: **aurora** (en arka, hareketli ışık), **cam** (bulanıklık + saydam yüzey + üst kenarda ışık çizgisi) ve **gölge** (yumuşak, mavi tonlu, ofsetli). Düz gri gölge kullanılmaz.
+
+### Shadow Vocabulary
+- **Cam** (`shadow-glass`): Kart, panel, kenar çubuğu. Dinlenme hali.
+- **Yüzen cam** (`shadow-glass-lg`): Modal, açılır menü, bildirim; kart üzerine gelince.
+- **Buton** (`shadow-button`): Nötr, ofsetli; renkli parlama yok.
+- **Marka ışığı** (`shadow-brand-soft`): Seçili sekme / segment altındaki kobalt ışık.
+- **Kıvılcım ışığı** (`.btn-spark`): Yalnızca ana eylem; üzerine gelince ışık şeridi geçer.
+
+### Named Rules
+**The Cam Okunur Rule.** Cam her zaman yeterince opaktır: metin cam üzerinde de 4.5:1 kontrastı tutar. Bulanıklık okunurluğu kurtarmak için artırılmaz; yüzey opaklığı artırılır.
+
+**The Liquid Glass Rule.** Cam üç katmandır: kavis ışığı (`--glass-sheen`, sol üst), cam yüzey, köşelerde parlayıp ortada sönen gradyan kenar (`--glass-rim-*`). İç gölge (`--glass-depth`) kalınlık verir. Gezinme ve kontroller en güçlü camı alır (`.glass-liquid`: daha çok bulanıklık, canlı renk, alt köşede renkli kırılma `--glass-caustic`); içerik kartları sade `.glass-panel`'de kalır. Seçili gezinme öğesi kobalt bir damladır (`.glass-lens`), seçili segment parlak bir damladır (`.glass-droplet`). Azaltılmış saydamlık tercihinde cam opak yüzeye döner.
+
+**The İmleç Işığı Rule.** Cam paneller imleci yumuşak bir kobalt ışıkla izler (`data-lit`). Bu ışık yalnızca hassas işaretçide ve hareket azaltılmamışsa yanar.
+
+## Shapes
+
+Her şey yumuşak köşelidir; boyut büyüdükçe köşe büyür. Kontrol (buton, alan) 14px, liste öğesi 18px, kart 20px, cam panel 24px, modal 28px. Rozet, avatar ve segment tam yuvarlaktır. Cam yüzeylerde 1px saydam kenarlık ve üst kenarda daha parlak bir ışık çizgisi bulunur.
+
+## Components
+
+### Buttons
+- **Shape:** Yumuşak köşe (14px), yükseklik 32 / 40 / 44px.
+- **Primary:** Kıvılcım gradyanı, mürekkep metin, iç ışık ve üzerine gelince geçen ışık şeridi. Ekranda tek.
+- **Secondary:** Kobalt sis zemin, kobalt metin, ince kobalt kenarlık.
+- **Outline:** Cam kontrol (saydam zemin + iç ışık).
+- **Ghost:** Zeminsiz, sis metin; üzerine gelince hafif mürekkep zemin. Araç çubuğu ve ikon butonları.
+- **Hover / Focus:** 1px yukarı kalkma, 200ms `ease-soft-out`. Odak halkası 2px kobalt, 2px boşluklu.
+
+### Chips / Badges
+- **Style:** Tam yuvarlak, 11px yarı kalın etiket, %10 durum rengi zemin + %20 kenarlık + durum rengi metin. Canlı durumda nabız atan nokta.
+
+### Cards / Containers
+- **Corner Style:** 24px (panel), 20px (iç kart).
+- **Background:** Cam yüzey (`.glass-panel`) ya da düz kart (`bg-card`).
+- **Shadow Strategy:** Dinlenmede cam gölgesi, üzerine gelince yüzen cam.
+- **Internal Padding:** 16–24px.
+
+### Inputs / Fields
+- **Style:** Cam alan (`.glass-field`): saydam zemin, ince mürekkep kenarlık, iç ışık. 40px, 14px köşe.
+- **Focus:** Zemin opaklaşır, kenarlık kobalt olur, 4px yumuşak kobalt halka.
+- **Error / Disabled:** Hata metni alanın hemen altında, hata renginde. Pasif alan %50 opak.
+
+### Navigation
+- **Dar menü:** `.glass-liquid` cam şerit (ölçüler `components.css` → `.app-frame` / `.app-rail`); marka, 4 ana ikon (44px), son 5 projenin baş harfli cam kareleri (renk aşamayı söyler, açık proje `.glass-lens`; kısa ekranda gizlenir), altta tema, profil ve çıkış. Ad, üzerine gelince ya da klavye odağında cam ipucunda (`ui/Tooltip`) görünür; ekran okuyucu adı `aria-label`'dan okur. Aktif öğe `.glass-lens` damlası, `layoutId` ile kayar. Bekleyen katılma istekleri Projelerim ikonunda kıvılcım rozet.
+- **Mobil:** Alt cam sekme çubuğu, en çok 5 öğe, 44px dokunma alanı.
+
+### Aurora (signature)
+Koddan üretilen dört bulanık ışık lekesi, nokta ızgarası, vinyet ve film greni. Yalnızca `transform` ile 22–36 saniyede kayar. Hareket azaltılmışsa durur.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** her rengi `tokens.css` değişkeninden ve Tailwind token sınıfından al (`text-primary`, `bg-cta`).
+- **Do** ekranda tek kıvılcım eylem bırak; diğer eylemler kobalt, cam ya da ghost olsun.
+- **Do** cam yüzeyde metin kontrastını 4.5:1'in üstünde tut; gerekirse yüzey opaklığını artır.
+- **Do** yalnızca `transform` ve `opacity` canlandır; süreler 150–300ms, ana eğri `ease-soft-out`.
+- **Do** uygulama sayfalarında gövdeyi 14px tut (dengeli yoğunluk).
+
+### Don't:
+- **Don't** keyfi Tailwind değeri yazma (`text-[11px]`, `rounded-[24px]`); ölçekte yoksa önce token ekle.
+- **Don't** ham renk yazma (`#hex`, `hsl()`); bileşende `dark:` ile renk yamama.
+- **Don't** ikinci bir kıvılcım buton ya da amber vurgu ekle.
+- **Don't** statik arka plan görseli, stok fotoğraf ya da uydurma kullanıcı görseli kullan.
+- **Don't** saf siyah (#000) ya da düz gri gölge kullan; gece zemini mürekkep laciverttir.
+- **Don't** `src/styles` dışında CSS dosyası ya da satır içi stil yaz (yalnızca CSS değişkeni taşıyan `style` serbest).

@@ -1,0 +1,99 @@
+/* =====================================================================
+   FikirHane — Taban (base) katmanı
+   Etiket varsayılanları: html, body, başlıklar, odak, seçim, kaydırma.
+   Sınıf yazılmaz; yalnızca etiket ve sözde seçiciler.
+   ===================================================================== */
+
+@tailwind base;
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Başlıklar: Bricolage Grotesque (tokens.css → --font-display) */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Tarayıcı yüzeyleri — varsayılanlar da paletten gelir
+   (katmansız: Tailwind preflight'tan sonra uygulanır)
+   --------------------------------------------------------------------- */
+
+::selection {
+  background: hsl(var(--primary) / 0.24);
+  color: hsl(var(--foreground));
+}
+
+input,
+textarea {
+  caret-color: hsl(var(--primary));
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+input[type="checkbox"] {
+  accent-color: hsl(var(--primary));
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--foreground) / 0.18);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.45);
+  background-clip: padding-box;
+}
+
+/* Tema geçişi — View Transitions API ile anahtardan yayılan daire
+   (ThemeContext.tsx; desteklenmeyen tarayıcıda anında geçer) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}

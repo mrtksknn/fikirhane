@@ -1,0 +1,33 @@
+/* =====================================================================
+   FikirHane — Yardımcı sınıflar ve erişilebilirlik geçersiz kılmaları
+   En son yüklenir.
+   ===================================================================== */
+
+@tailwind utilities;
+
+/* Yatay kayan sekme/çip satırları: kaydırma çubuğu gizli, kaydırma çalışır */
+.scrollbar-none,
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .aurora-cursor {
+    display: none;
+  }
+  .aurora-blob,
+  .pulse-dot::after {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

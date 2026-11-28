@@ -1,0 +1,58 @@
+import { RuleError, fail as dbFail, table, type DbError } from "./db";
+import type { ProjectSprint } from "@/types";
+
+/**
+ * Sprintler — supabase_project_detail.sql (+ supabase_tasks.sql: okuma yalnızca üyelere).
+ * Oluşturma / silme yalnızca sahip (RLS). Sprint silinince görevleri "sprintsiz" olur (FK SET NULL).
+ */
+const OPTS = { script: "supabase_tasks.sql" };
+const fail = (e: DbError): never => dbFail(e, OPTS);
+const COLUMNS = "id, project_id, name, goal, start_date, end_date, created_at";
+
+export interface NewSprintInput {
+  name: string;
+  goal: string;
+  start_date: string | null;
+  end_date: string | null;
+}
+
+export const sprintService = {
+  async list(projectId: string): Promise<ProjectSprint[]> {
+    const { data, error } = await table("project_sprints")
+      .select(COLUMNS)
+      .eq("project_id", projectId)
+      .order("start_date", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true });
+    if (error) fail(error);
+    return (data as ProjectSprint[] | null) ?? [];
+  },
+
+  async create(projectId: string, input: NewSprintInput): Promise<ProjectSprint> {
+    const name = input.name.trim();
+    if (!name) throw new RuleError("Sprint adı boş olamaz.");
+    if (input.start_date && input.end_date && input.end_date < input.start_date) {
+      throw new RuleError("Bitiş tarihi başlangıçtan önce olamaz.");
+    }
+    const { data, error } = await table("project_sprints")
+      .insert({
+        project_id: projectId,
+        name: name.slice(0, 80),
+        goal: input.goal.trim().slice(0, 300),
+        start_date: input.start_date || null,
+        end_date: input.end_date || null,
+      } as never)
+      .select(COLUMNS)
+      .single();
+    if (error) fail(error);
+    return data as ProjectSprint;
+  },
+
+  async remove(projectId: string, sprintId: string): Promise<void> {
+    const { error, count } = await table("project_sprints")
+      .delete({ count: "exact" })
+      .eq("id", sprintId)
+      .eq("project_id", projectId);
+    if (error) fail(error);
+    if (count === 0) throw new RuleError("Sprinti yalnızca proje sahibi silebilir.");
+  },
+};

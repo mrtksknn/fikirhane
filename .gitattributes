@@ -1,0 +1,4 @@
+# Satır sonları depoda LF olarak tutulur
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

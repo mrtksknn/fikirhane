@@ -1,0 +1,16 @@
+/* =====================================================================
+   FikirHane — Stil giriş noktası (TEK CSS girişi)
+   main.tsx yalnızca bu dosyayı yükler. Projede src/styles dışında CSS
+   dosyası, CSS modülü ya da <style> bloğu yoktur. Kurallar: _docs/css-rules.md
+
+   Sıra önemlidir (sonraki öncekini ezer):
+     1. tokens      Renk, cam, yazı, radius, hareket değişkenleri (:root / .dark)
+     2. base        Tailwind preflight + etiket varsayılanları
+     3. components  Tailwind bileşenleri + cam / aurora / CTA sınıfları
+     4. utilities   Tailwind yardımcıları + erişilebilirlik geçersiz kılmaları
+   ===================================================================== */
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@import "./utilities.css";
