@@ -1,5 +1,5 @@
-import { RuleError, fail as dbFail, table, type DbError } from "./db";
-import type { ProjectSprint } from "@/types";
+import { RuleError, fail as dbFail, rpc, table, type DbError } from "./db";
+import type { ActiveSprint, MySprint, ProjectSprint } from "@/types";
 
 /**
  * Sprintler — supabase_project_detail.sql (+ supabase_tasks.sql: okuma yalnızca üyelere).
@@ -17,6 +17,17 @@ export interface NewSprintInput {
 }
 
 export const sprintService = {
+  /** Panom: bugünü kapsayan (ya da 3 gün içinde başlayan) sprintler ve ilerlemesi (supabase_dashboard.sql) */
+  async listActive(today: string): Promise<ActiveSprint[]> {
+    const rows = (await rpc<ActiveSprint[] | null>("get_my_active_sprints", { p_today: today }, { script: "supabase_dashboard.sql" })) ?? [];
+    return rows.map((r) => ({ ...r, task_total: Number(r.task_total), task_done: Number(r.task_done), my_open: Number(r.my_open) }));
+  },
+
+  /** Panom takvimi: üyesi olduğum projelerin aralıkla kesişen sprintleri (supabase_calendar.sql) */
+  async listMine(from: string, to: string): Promise<MySprint[]> {
+    return (await rpc<MySprint[] | null>("get_my_sprints", { p_from: from, p_to: to }, { script: "supabase_calendar.sql" })) ?? [];
+  },
+
   async list(projectId: string): Promise<ProjectSprint[]> {
     const { data, error } = await table("project_sprints")
       .select(COLUMNS)

@@ -16,6 +16,8 @@ Supabase Dashboard → SQL Editor. Her betik tekrar çalıştırılabilir (idemp
 | 10 | `supabase_cleanup_mvp1.sql` | MVP 1 temizliği (geri alınamaz). Bundan sonra 1–8 TEKRAR ÇALIŞTIRILMAZ |
 | 11 | `supabase_explore_search.sql` | Keşfet: sunucuda arama, aşama süzgeci, sıralama ve sayfalama |
 | 12 | `supabase_task_counter.sql` | Görev numarası sayacı (silinen numara tekrar verilmez). 7 ve 10 tekrar çalışırsa bunu da yeniden çalıştırın |
+| 13 | `supabase_calendar.sql` | Panom takvimi: üyesi olduğum projelerin sprintleri |
+| 14 | `supabase_dashboard.sql` | Panom: aktif sprint ilerlemesi (görev sayıları, bana düşen açık iş) |
 
 Kurallar
 

@@ -63,3 +63,52 @@ export function addDaysISO(iso: string, days: number): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+/* --------------------------------------------------------------------------
+   Takvim (ay ızgarası) — haftalar pazartesi başlar
+   -------------------------------------------------------------------------- */
+
+/** "2026-12-17" → "2026-12-01" */
+export function monthStartISO(iso: string): string {
+  return `${iso.slice(0, 7)}-01`;
+}
+
+/** Ay başına ay ekler: ("2026-12-01", 1) → "2027-01-01" */
+export function addMonthsISO(monthIso: string, months: number): string {
+  const [y, m] = monthIso.split("-").map(Number);
+  const d = new Date(y, m - 1 + months, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+}
+
+/** Ayı kapsayan haftalar (pazartesi–pazar, 5 ya da 6 satır), her gün "YYYY-MM-DD" */
+export function monthWeeksISO(monthIso: string): string[][] {
+  const first = new Date(`${monthStartISO(monthIso)}T00:00:00`);
+  const offset = (first.getDay() + 6) % 7; // pazartesi = 0
+  let day = addDaysISO(monthStartISO(monthIso), -offset);
+  const month = monthIso.slice(0, 7);
+  const weeks: string[][] = [];
+  do {
+    const week: string[] = [];
+    for (let i = 0; i < 7; i++) {
+      week.push(day);
+      day = addDaysISO(day, 1);
+    }
+    weeks.push(week);
+  } while (day.slice(0, 7) === month);
+  return weeks;
+}
+
+/** "Aralık 2026" */
+export function formatMonth(monthIso: string): string {
+  const d = new Date(`${monthStartISO(monthIso)}T00:00:00`);
+  const text = d.toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+  return text.charAt(0).toLocaleUpperCase("tr") + text.slice(1);
+}
+
+/** "Pazartesi, 1 Aralık" */
+export function formatLongDay(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+}
+
+/** Pazartesi başlayan kısa gün adları */
+export const WEEKDAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"] as const;

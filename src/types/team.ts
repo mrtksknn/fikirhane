@@ -128,6 +128,14 @@ export type TaskInput = Partial<
   Pick<TeamTask, "title" | "description" | "status" | "priority" | "area" | "due_date" | "assignee_id" | "sprint_id" | "position">
 >;
 
+/** Panom tablet ayrıntı paneli (taskService.getTaskDetail) */
+export interface TaskDetail {
+  id: string;
+  description: string;
+  area: string;
+  sprint_name: string | null;
+}
+
 /** get_my_tasks — Panom */
 export interface MyTask {
   id: string;
