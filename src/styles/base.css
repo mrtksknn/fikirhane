@@ -76,6 +76,9 @@ input[type="checkbox"] {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+::-webkit-scrollbar-button {
+  display: none;
+}
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--foreground) / 0.18);
   border: 2px solid transparent;

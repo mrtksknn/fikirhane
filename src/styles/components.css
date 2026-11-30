@@ -581,6 +581,111 @@
     padding-block: 1rem;
   }
 }
+/* =====================================================================
+   Mobil uygulama kabuğu (md altı): güvenli alanlar, üst çubuk, dokunma geri bildirimi
+   ===================================================================== */
+
+/* Mobil tema düğmesi: büyük başlığın ilk satırıyla aynı hizada (40px düğme, ~32px satır) */
+.app-topbar {
+  top: calc(1rem + env(safe-area-inset-top, 0px));
+}
+
+/* Misafir üst çubuğu (giriş/kayıt): ana ekrandan tam ekran açılışta durum çubuğunun altından */
+.guest-header {
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+}
+@media (min-width: 768px) {
+  .guest-header {
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Sayfa içeriği: mobilde durum çubuğunun altından (üst çubuk yok), masaüstünde normal */
+.page-top {
+  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+}
+/* Başlıkla açılmayan sayfa (profil kartı): mobilde tema düğmesinin altından başlar */
+.page-top.page-top-clear {
+  padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
+}
+@media (min-width: 768px) {
+  .page-top.page-top-clear {
+    padding-top: 2rem;
+  }
+}
+/* Ana alan: mobilde yüzen sekme çubuğu + ev çubuğu kadar alt boşluk */
+.app-main {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .page-top {
+    padding-top: 2rem;
+  }
+  .app-main {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Bildirimler: telefonda altta (sekme çubuğunun üstünde), masaüstünde üstte */
+.toast-stack {
+  bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .toast-stack {
+    bottom: auto;
+    top: 1.5rem;
+  }
+}
+
+/* Dokunmatikte basılınca hafif küçülme (hover yerine) */
+@media (pointer: coarse) {
+  .tap {
+    transition: transform 140ms var(--ease-out-expo);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tap:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Kaydırarak tamamlama: satırın arkasında beliren yeşil alan */
+.swipe-reveal {
+  background: linear-gradient(90deg, hsl(var(--success) / 0.9), hsl(var(--success) / 0.55));
+}
+
+/* Ekrana sığan sayfa (md+: tablet ve masaüstü): sayfa kaymaz, uzun listeler kendi kartında kayar.
+   Kullanım: <PageContainer className="page-fit"> + içerikte .fit-fill (kalan yüksekliği doldurur)
+   ve .fit-scroll (içeride kayar). Telefonda (md altı) doğal sayfa kaydırması sürer.
+   Yükseklik: ekran − ana alanın alt boşluğu (md:pb-6 = 1.5rem). */
+@media (min-width: 768px) {
+  .page-fit {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 1.5rem);
+  }
+  .fit-fill {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .fit-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  /* Standart scrollbar-color varken Chrome ::-webkit-scrollbar'ı yok sayar ve Windows'ta oklu çubuk çizer.
+     WebKit/Blink'te standart rengi kapatıp base.css'teki oksuz, yuvarlak çubuğu kullan; Firefox ince çubukta kalır. */
+  .fit-scroll {
+    scrollbar-width: thin;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .fit-scroll {
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+    }
+  }
+}
+
 /* Kısa ekranda menüdeki proje kısayolları gizlenir (ana gezinme ve hesap her zaman sığar) */
 @media (max-height: 720px) {
   .app-rail-projects {
@@ -599,4 +704,9 @@
       linear-gradient(var(--glass-solid), var(--glass-solid)) padding-box,
       linear-gradient(var(--glass-border), var(--glass-border)) border-box;
   }
+}
+
+/* Alttan açılan panel (telefon): ev çubuğunun üstünde güvenli alan */
+.sheet-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

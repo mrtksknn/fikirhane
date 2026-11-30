@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays, Check, ListChecks } from "lucide-react";
-import { Skeleton, toast } from "@/components/ui";
+import { Check, ChevronRight } from "lucide-react";
+import { Skeleton, SwipeAction, toast } from "@/components/ui";
 import { addDaysISO, formatDate, todayLocalISO } from "@/lib/date";
 import { taskCode } from "@/lib/taskCode";
 import { cn } from "@/lib/utils";
 import { taskService } from "@/services";
-import { PRIORITY_LABELS, type MyTask } from "@/types";
+import type { MyTask } from "@/types";
+
 
 type GroupId = "overdue" | "today" | "week" | "later" | "none";
 
@@ -29,16 +30,59 @@ const groupOf = (task: MyTask, today: string, weekEnd: string): GroupId => {
 
 const PRIORITY_RANK = { yuksek: 0, orta: 1, dusuk: 2 } as const;
 
+/** Yüksek öncelik: başlığın önünde küçük bir nokta. Panom'da renkli nokta yalnızca bu anlama gelir. */
+export const PriorityDot: React.FC<{ task: Pick<MyTask, "priority"> }> = ({ task }) =>
+  task.priority === "yuksek" ? (
+    <span className="mr-1.5 inline-block size-1.5 shrink-0 -translate-y-px rounded-full bg-warning align-middle" title="Yüksek öncelik">
+      <span className="sr-only">Yüksek öncelik: </span>
+    </span>
+  ) : null;
+
+/** Satır metni: başlık ve tek satır meta (kod · proje · yalnızca ilerleyen durum) */
+const TaskText: React.FC<{ task: MyTask }> = ({ task: t }) => (
+  <>
+    <span className="line-clamp-2 text-sm font-medium leading-snug text-foreground md:block md:truncate">
+      <PriorityDot task={t} />
+      {t.title}
+    </span>
+    <span className="block truncate text-meta text-muted-foreground">
+      <span className="tabular-nums">{taskCode(t.project_title, t)}</span> · {t.project_title}
+      {t.status !== "Yapılacak" && <span className="hidden md:inline"> · {t.status}</span>}
+    </span>
+  </>
+);
+
 export interface MyTasksSectionProps {
   tasks: MyTask[];
   isLoading: boolean;
   failed: boolean;
   onCompleted: (taskId: string) => void;
+  /** "Geri al" ile görev listeye döner */
+  onRestored: (task: MyTask) => void;
+  /** Tablet bölünmüş görünüm: satıra dokununca sayfa değişmez, görev seçilir */
+  onSelect?: (task: MyTask) => void;
+  selectedId?: string | null;
+  /** Telefon "Bugün": yalnız ilk N görev (önem sırasıyla) ve sağ üstte "Tümü" */
+  limit?: number;
+  title?: string;
+  onShowAll?: () => void;
 }
 
-/** Bana atanan, tamamlanmamış görevler; son tarihe göre gruplu */
-export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading, failed, onCompleted }) => {
+/** Bana atanan, tamamlanmamış görevler; son tarihe göre gruplu liste (Panom → Liste görünümü) */
+export const MyTasksSection: React.FC<MyTasksSectionProps> = ({
+  tasks,
+  isLoading,
+  failed,
+  onCompleted,
+  onRestored,
+  onSelect,
+  selectedId,
+  limit,
+  title = "Görevlerim",
+  onShowAll,
+}) => {
   const [completing, setCompleting] = useState<string | null>(null);
+
   const today = todayLocalISO();
   const weekEnd = addDaysISO(today, 6);
 
@@ -54,15 +98,34 @@ export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading
           (a.due_date ?? "9").localeCompare(b.due_date ?? "9") || PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
       )
     );
+    // Sınır varsa grup sırasıyla ilk N görev kalır (gecikmiş → bugün → bu hafta …)
+    if (limit) {
+      let left = limit;
+      GROUPS.forEach((g) => {
+        const list = map.get(g.id) ?? [];
+        map.set(g.id, list.slice(0, Math.max(left, 0)));
+        left -= list.length;
+      });
+    }
     return map;
-  }, [tasks, today, weekEnd]);
+  }, [tasks, today, weekEnd, limit]);
 
   const complete = async (task: MyTask) => {
     setCompleting(task.id);
     try {
       await taskService.updateTask(task.project_id, task.id, { status: "Tamamlandı" });
       onCompleted(task.id);
-      toast.success(`"${task.title}" tamamlandı.`);
+      toast.withAction(`"${task.title}" tamamlandı.`, {
+        label: "Geri al",
+        onClick: async () => {
+          try {
+            await taskService.updateTask(task.project_id, task.id, { status: task.status });
+            onRestored(task);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Görev geri alınamadı.");
+          }
+        },
+      });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Görev güncellenemedi.");
     } finally {
@@ -71,13 +134,22 @@ export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading
   };
 
   return (
-    <section aria-labelledby="my-tasks-title" className="glass-panel rounded-panel p-6">
-      <div className="relative z-10">
-        <h2 id="my-tasks-title" className="flex items-center gap-2 font-display text-lg font-semibold tracking-heading text-foreground">
-          Görevlerim
-          {!isLoading && <span className="text-meta font-normal tabular-nums text-muted-foreground">{tasks.length}</span>}
-        </h2>
+    <section aria-labelledby="my-tasks-title" className="glass-panel rounded-panel p-5 md:h-full md:p-6">
+      <div className="relative z-10 flex h-full flex-col">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="my-tasks-title" className="flex items-center gap-2 font-display text-lg font-semibold tracking-heading text-foreground">
+            {title}
+            {!isLoading && !limit && <span className="text-meta font-normal tabular-nums text-muted-foreground">{tasks.length}</span>}
+          </h2>
+          {onShowAll && !isLoading && limit !== undefined && tasks.length > limit && (
+            <button type="button" onClick={onShowAll} className="tap text-sm font-medium text-primary hover:underline">
+              Tümü <span className="tabular-nums">{tasks.length}</span>
+            </button>
+          )}
+        </div>
 
+        {/* Masaüstünde kartın kalan yüksekliği; uzun liste burada kayar (sayfa kaymaz) */}
+        <div className="fit-scroll -mr-3 pr-3 md:flex-1">
         {isLoading ? (
           <div className="mt-4 space-y-2" aria-busy="true">
             {[0, 1, 2, 3].map((i) => (
@@ -87,14 +159,9 @@ export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading
         ) : failed ? (
           <p className="mt-4 text-sm text-muted-foreground">Görevler yüklenemedi.</p>
         ) : tasks.length === 0 ? (
-          <div className="mt-4 flex items-start gap-3 rounded-tile bg-foreground/5 p-4">
-            <ListChecks className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-medium text-foreground">Üzerinde açık görev yok</p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Projelerinin Görevler sekmesinden bir görevi kendine alabilirsin.
-              </p>
-            </div>
+          <div className="mt-4 rounded-tile border border-dashed border-hairline p-4">
+            <p className="text-sm font-medium text-foreground">Üzerinde açık görev yok</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">Projelerinin Görevler sekmesinden bir görevi kendine alabilirsin.</p>
           </div>
         ) : (
           <div className="mt-4 space-y-5">
@@ -103,10 +170,11 @@ export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading
                 <h3
                   className={cn(
                     "mb-1.5 font-sans text-caption font-semibold",
-                    g.id === "overdue" ? "text-destructive" : g.id === "today" ? "text-warning" : "text-muted-foreground"
+                    g.id === "overdue" ? "text-destructive" : g.id === "today" ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
-                  {g.label} · {grouped.get(g.id)!.length}
+                  {g.label}
+                  {!limit && <> · {grouped.get(g.id)!.length}</>}
                 </h3>
                 <ul className="divide-y divide-hairline">
                   <AnimatePresence initial={false}>
@@ -115,40 +183,52 @@ export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading
                         key={t.id}
                         layout
                         exit={{ opacity: 0, x: 12, transition: { duration: 0.2 } }}
-                        className="flex items-center gap-3 py-2.5"
                       >
+                        <SwipeAction label="Tamamla" onAction={() => complete(t)} disabled={completing === t.id}>
+                        <div
+                          className={cn(
+                            "flex items-center gap-3 py-3 md:py-2.5",
+                            onSelect && "rounded-tile px-2 md:py-3",
+                            selectedId === t.id && "glass-lens"
+                          )}
+                        >
                         <button
                           type="button"
                           onClick={() => complete(t)}
                           disabled={completing === t.id}
                           aria-label={`${t.title} görevini tamamlandı olarak işaretle`}
                           title="Tamamlandı olarak işaretle"
-                          className="group flex size-5 shrink-0 items-center justify-center rounded-md border border-foreground/25 transition-colors hover:border-success hover:bg-success/10 disabled:opacity-50"
+                          className="group flex size-6 shrink-0 items-center justify-center rounded-md border border-foreground/25 transition-colors hover:border-success hover:bg-success/10 disabled:opacity-50 md:size-5"
                         >
                           <Check className="size-3.5 text-success opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                         </button>
-                        <Link to={`/projects/${t.project_id}?tab=tasks`} className="min-w-0 flex-1 rounded-md hover:text-primary">
-                          <span className="block truncate text-sm font-medium text-foreground">{t.title}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {taskCode(t.project_title, t)} · {t.project_title} · {t.status}
-                          </span>
-                        </Link>
-                        {t.priority === "yuksek" && (
-                          <span className="hidden shrink-0 rounded-full border border-warning/25 bg-warning/10 px-2 py-0.5 text-caption font-semibold text-warning sm:inline">
-                            {PRIORITY_LABELS.yuksek}
-                          </span>
+                        {onSelect ? (
+                          <button
+                            type="button"
+                            onClick={() => onSelect(t)}
+                            aria-pressed={selectedId === t.id}
+                            className="tap min-w-0 flex-1 rounded-md text-left"
+                          >
+                            <TaskText task={t} />
+                          </button>
+                        ) : (
+                          <Link to={`/projects/${t.project_id}?tab=tasks&gorev=${t.id}`} className="tap min-w-0 flex-1 rounded-md">
+                            <TaskText task={t} />
+                          </Link>
                         )}
                         {t.due_date && (
                           <span
                             className={cn(
-                              "inline-flex shrink-0 items-center gap-1 text-xs tabular-nums",
+                              "shrink-0 text-meta tabular-nums",
                               g.id === "overdue" ? "text-destructive" : "text-muted-foreground"
                             )}
                           >
-                            <CalendarDays className="size-3.5" aria-hidden="true" />
                             {g.id === "today" ? "Bugün" : formatDate(t.due_date)}
                           </span>
                         )}
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 md:hidden" aria-hidden="true" />
+                        </div>
+                        </SwipeAction>
                       </motion.li>
                     ))}
                   </AnimatePresence>
@@ -157,6 +237,7 @@ export const MyTasksSection: React.FC<MyTasksSectionProps> = ({ tasks, isLoading
             ))}
           </div>
         )}
+        </div>
       </div>
     </section>
   );
