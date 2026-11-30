@@ -1,6 +1,8 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui";
+import { useAuth } from "@/context";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import type { ThemeMode } from "@/types";
@@ -11,9 +13,10 @@ const OPTIONS: { id: ThemeMode; label: string; icon: React.ComponentType<{ class
   { id: "system", label: "Sistem", icon: Monitor },
 ];
 
-/** Yalnızca kendi profilinde: tema tercihi (cihazda hatırlanır) */
+/** Yalnızca kendi profilinde: tema tercihi (cihazda hatırlanır) ve oturumu kapatma (telefonda tek çıkış yeri) */
 export const AppearanceSettings: React.FC = () => {
   const { theme, setTheme } = useTheme();
+  const { logout } = useAuth();
   return (
     <section aria-labelledby="appearance-title" className="glass-panel rounded-panel p-6">
       <div className="relative z-10">
@@ -50,6 +53,12 @@ export const AppearanceSettings: React.FC = () => {
               </button>
             );
           })}
+        </div>
+
+        <div className="mt-6 border-t border-hairline pt-4">
+          <Button variant="outline" size="sm" leftIcon={<LogOut />} onClick={() => logout()} className="tap w-full sm:w-auto">
+            Çıkış yap
+          </Button>
         </div>
       </div>
     </section>

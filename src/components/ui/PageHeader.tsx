@@ -28,7 +28,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         className
       )}
     >
-      <div className="space-y-2 max-w-2xl">
+      {/* Mobilde sağ üstteki tema düğmesine yer: başlık onun altına girmez */}
+      <div className="space-y-2 max-w-2xl pr-12 md:pr-0">
         <motion.h1
           initial={{ opacity: 0, y: 12, filter: "blur(8px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}

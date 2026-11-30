@@ -12,6 +12,8 @@ export interface ToastMessage {
   title?: string;
   message: string;
   duration?: number;
+  /** İsteğe bağlı tek eylem (ör. "Geri al"); tıklanınca bildirim kapanır */
+  action?: { label: string; onClick: () => void };
 }
 
 type ToastListener = (toasts: ToastMessage[]) => void;
@@ -32,9 +34,9 @@ class ToastManager {
     this.listeners.forEach((listener) => listener([...this.toasts]));
   }
 
-  show(message: string, type: ToastType = "info", title?: string, duration = 3200) {
+  show(message: string, type: ToastType = "info", title?: string, duration = 3200, action?: ToastMessage["action"]) {
     const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-    const newToast: ToastMessage = { id, message, type, title, duration };
+    const newToast: ToastMessage = { id, message, type, title, duration, action };
     this.toasts.push(newToast);
     this.notify();
 
@@ -61,6 +63,11 @@ class ToastManager {
   error(message: string, title?: string, duration?: number) {
     this.show(message, "error", title, duration);
   }
+
+  /** Eylemli bildirim: geri alınabilir işlemler için (varsayılan 5 sn) */
+  withAction(message: string, action: NonNullable<ToastMessage["action"]>, type: ToastType = "success", duration = 5000) {
+    this.show(message, type, undefined, duration, action);
+  }
 }
 
 export const toast = new ToastManager();
@@ -77,7 +84,8 @@ export const ToastContainer: React.FC = () => {
   return (
     <div
       aria-live="polite"
-      className="fixed top-5 sm:top-6 left-1/2 -translate-x-1/2 z-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"
+      // Masaüstünde üstte; telefonda uygulamalardaki gibi altta, sekme çubuğunun üstünde
+      className="toast-stack fixed left-1/2 -translate-x-1/2 z-toast flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"
     >
       <AnimatePresence mode="popLayout">
         {toasts.map((item) => {
@@ -125,6 +133,19 @@ export const ToastContainer: React.FC = () => {
                 )}
                 <span className="leading-tight text-foreground/90">{item.message}</span>
               </div>
+
+              {item.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    item.action!.onClick();
+                    toast.dismiss(item.id);
+                  }}
+                  className="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
+                >
+                  {item.action.label}
+                </button>
+              )}
 
               {/* Kapat Butonu */}
               <Button

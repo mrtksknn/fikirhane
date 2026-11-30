@@ -119,7 +119,7 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <PageContainer className="space-y-8">
+    <PageContainer className="page-top-clear space-y-8">
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className={isOwn ? "lg:col-span-2" : "lg:col-span-3"}>
           {editing && isOwn && user ? (

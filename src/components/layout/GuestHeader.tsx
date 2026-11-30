@@ -13,7 +13,7 @@ export const GuestHeader: React.FC = () => {
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="glass-panel fixed inset-x-3 top-3 z-nav mx-auto flex h-14 max-w-desktop items-center justify-between rounded-panel px-3 sm:px-5 md:inset-x-6 md:top-4 md:h-16"
+      className="guest-header glass-panel fixed inset-x-3 z-nav mx-auto flex h-14 max-w-desktop items-center justify-between rounded-panel px-3 sm:px-5 md:inset-x-6 md:h-16"
     >
       <Link to="/login" className="group relative z-10 flex items-center gap-2.5 rounded-lg" aria-label="FikirHane giriş sayfası">
         <BrandMark className="size-9 rounded-lg transition-transform duration-500 ease-soft-out group-hover:-rotate-6" />

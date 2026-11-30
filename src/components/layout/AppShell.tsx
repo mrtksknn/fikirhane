@@ -13,15 +13,15 @@ export interface AppShellProps {
  * Giriş yapmış kullanıcının kabuğu.
  *   md+  : dar cam menü + içerik, ekranın ortasında yan yana.
  *          Menü sayfa kayarken yerinde kalır (sticky). Ölçüler: components.css → .app-frame / .app-rail
- *   md-  : üstte ince çubuk, altta sekmeli gezinme
+ *   md-  : sağ üstte başlıkla hizalı tema düğmesi (sayfayla kayar), altta sekmeli gezinme
  * Sayfalar kendi boşluğunu PageContainer ile verir.
  */
 export const AppShell: React.FC<AppShellProps> = ({ user, onLogout, children }) => (
   <>
-    <MobileTopBar onLogout={onLogout} />
+    <MobileTopBar />
     <div className="app-frame">
       <AppSidebar user={user} onLogout={onLogout} />
-      <main className="flex min-h-screen min-w-0 flex-1 flex-col pb-28 md:pb-6">{children}</main>
+      <main className="app-main flex min-h-screen min-w-0 flex-1 flex-col">{children}</main>
     </div>
     <MobileTabBar />
   </>

@@ -21,3 +21,4 @@ export * from "./TabBar";
 export * from "./Sheet";
 export * from "./SelectField";
 export * from "./Tooltip";
+export * from "./SwipeAction";
