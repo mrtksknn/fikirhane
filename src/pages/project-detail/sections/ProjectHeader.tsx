@@ -84,12 +84,27 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({
     }
   };
 
+  const likeButton = (cls: string) =>
+    canLike && social ? (
+      <Button
+        variant="outline"
+        onClick={toggleLike}
+        disabled={liking}
+        aria-pressed={social.has_supported}
+        leftIcon={<Heart className={cn(social.has_supported && "fill-destructive text-destructive")} />}
+        className={cls}
+      >
+        <span className="tabular-nums">{social.support_count}</span>
+        <span className="sr-only">{social.has_supported ? " — beğeniyi geri al" : " — beğen"}</span>
+      </Button>
+    ) : null;
+
   return (
     <motion.header
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="space-y-4"
+      transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+      className="space-y-3 sm:space-y-4"
     >
       <Link
         to={isMember ? "/projects" : "/explore"}
@@ -124,8 +139,8 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({
         </Alert>
       )}
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0 space-y-2">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
+        <div className="min-w-0 space-y-1.5 sm:space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <StageBadge stage={project.stage} />
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -133,33 +148,25 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({
               {project.is_private ? "Özel proje" : "Herkese açık"}
             </span>
           </div>
-          <h1 className="font-display text-3xl font-semibold tracking-display text-foreground sm:text-headline">
+          <h1 className="font-display text-xl font-semibold leading-tight tracking-display text-foreground sm:text-headline">
             {project.title}
           </h1>
-          {owner && (
-            <p className="text-sm text-muted-foreground">
-              Sahibi{" "}
-              <Link to={`/u/${owner.username}`} className="font-medium text-foreground hover:text-primary hover:underline">
-                {owner.full_name || owner.username}
-              </Link>
-            </p>
-          )}
+          {/* Telefon: sahip ve beğeni tek satırda */}
+          <div className="flex items-center justify-between gap-3">
+            {owner && (
+              <p className="min-w-0 truncate text-sm text-muted-foreground">
+                Sahibi{" "}
+                <Link to={`/u/${owner.username}`} className="font-medium text-foreground hover:text-primary hover:underline">
+                  {owner.full_name || owner.username}
+                </Link>
+              </p>
+            )}
+            {likeButton("shrink-0 md:hidden")}
+          </div>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {canLike && social && (
-            <Button
-              variant="outline"
-              onClick={toggleLike}
-              disabled={liking}
-              aria-pressed={social.has_supported}
-              leftIcon={<Heart className={cn(social.has_supported && "fill-destructive text-destructive")} />}
-            >
-              <span className="tabular-nums">{social.support_count}</span>
-              <span className="sr-only">{social.has_supported ? " — beğeniyi geri al" : " — beğen"}</span>
-            </Button>
-          )}
-
+          {likeButton("hidden md:inline-flex")}
           {!isMember && access.request_id && (
             <Button variant="outline" leftIcon={<Undo2 />} isLoading={cancelling} onClick={cancelRequest}>
               İsteği geri çek

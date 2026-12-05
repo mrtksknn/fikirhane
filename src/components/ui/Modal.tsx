@@ -19,7 +19,7 @@ export interface ModalProps {
   className?: string;
 }
 
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
+const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const SIZES = { sm: "max-w-form", md: "max-w-dialog", lg: "max-w-dialog-lg" };
 
 /**
@@ -54,9 +54,9 @@ export const Modal: React.FC<ModalProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-overlay backdrop-blur-sm"
+            className="fixed inset-0 bg-overlay"
           />
           <motion.div
             ref={panelRef}
@@ -64,10 +64,10 @@ export const Modal: React.FC<ModalProps> = ({
             aria-modal="true"
             aria-labelledby={headingId}
             tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.96, y: 24, filter: "blur(6px)" }}
-            animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-            exit={{ opacity: 0, scale: 0.97, y: 12, transition: { duration: 0.18 } }}
-            transition={{ duration: 0.45, ease: EASE }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.22, ease: EASE }}
             className={cn(
               "relative z-10 w-full rounded-sheet glass-popover p-6 sm:p-7 max-h-dialog overflow-y-auto no-scrollbar focus:outline-none",
               SIZES[size],

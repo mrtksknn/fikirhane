@@ -119,9 +119,10 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <PageContainer className="page-top-clear space-y-8">
+    <PageContainer className="page-top-clear">
+      {/* İki sütun: solda kimlik (kayarken sabit), sağda projeler */}
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className={isOwn ? "lg:col-span-2" : "lg:col-span-3"}>
+        <div className="space-y-4 lg:sticky lg:top-4 lg:col-span-1">
           {editing && isOwn && user ? (
             <ProfileEditForm
               userId={user.id}
@@ -130,13 +131,15 @@ export const ProfilePage: React.FC = () => {
               onSaved={handleSaved}
             />
           ) : (
-            <ProfileCard profile={profile} isOwn={isOwn} onEdit={() => setEditing(true)} />
+            <ProfileCard profile={profile} isOwn={isOwn} onEdit={() => setEditing(true)} projects={projects} projectsLoading={projectsLoading} />
           )}
+          {isOwn && <AppearanceSettings />}
         </div>
-        {isOwn && <AppearanceSettings />}
-      </div>
 
-      <ProfileProjects projects={projects} isLoading={projectsLoading} isOwn={isOwn} name={name} />
+        <div className="lg:col-span-2">
+          <ProfileProjects projects={projects} isLoading={projectsLoading} isOwn={isOwn} name={name} />
+        </div>
+      </div>
     </PageContainer>
   );
 };

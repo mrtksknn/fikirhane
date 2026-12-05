@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Archive, ArchiveRestore, FolderKanban, Plus, SearchX } from "lucide-react";
+import { Archive, ArchiveRestore, FolderKanban, Plus, SearchX, SlidersHorizontal } from "lucide-react";
 import { PageContainer } from "@/components/layout";
-import { Alert, Button, EmptyState, PageHeader, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
+import { Alert, Button, DropdownSelect, EmptyState, PageHeader, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
 import { MyProjectCard } from "@/components/project";
 import { notifyProjectsChanged, PROJECTS_CHANGED_EVENT, useMyProjects } from "@/hooks";
 import { teamService } from "@/services";
@@ -174,19 +174,25 @@ export const ProjectsPage: React.FC = () => {
       ) : (
         <div className="space-y-5">
           {/* Görünüm + süzgeçler */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="glass-panel z-20 flex lg:sticky lg:top-3 flex-col gap-3 rounded-panel p-2.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <ViewSwitch view={view} onChange={setView} activeCount={active.projects.length} archivedCount={archived?.length ?? 0} />
-              <SegmentedControl<StageFilter> label="Aşamaya göre" value={stage} onChange={setStage} options={stageOptions} />
-              <SegmentedControl<RoleFilter>
-                label="Rolüme göre"
-                value={role}
-                onChange={setRole}
+              <DropdownSelect
+                options={stageOptions.map((o) => ({ id: o.value, label: o.value === "all" ? "Tüm aşamalar" : `${o.label} (${o.count})` }))}
+                value={stage}
+                onChange={(v) => setStage(v as StageFilter)}
+                icon={<SlidersHorizontal className="size-4" />}
+                size="md"
+              />
+              <DropdownSelect
                 options={[
-                  { value: "all", label: "Hepsi" },
-                  { value: "owner", label: "Sahibi" },
-                  { value: "member", label: "Üyesi" },
+                  { id: "all", label: "Tüm rollerim" },
+                  { id: "owner", label: "Sahibi olduklarım" },
+                  { id: "member", label: "Üyesi olduklarım" },
                 ]}
+                value={role}
+                onChange={(v) => setRole(v as RoleFilter)}
+                size="md"
               />
             </div>
             <SearchInput

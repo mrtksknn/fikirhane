@@ -116,7 +116,7 @@ export const MyTaskBoard: React.FC<MyTaskBoardProps> = ({ tasks, isLoading, onMo
                           setOver(null);
                         }}
                         className={cn(
-                          "group relative cursor-grab rounded-tile border border-hairline bg-card/50 px-3 py-2.5 transition duration-200 ease-soft-out hover:-translate-y-px hover:bg-card/80 hover:shadow-glass active:cursor-grabbing",
+                          "group relative cursor-grab rounded-tile border border-hairline bg-card/70 px-3 py-2.5 transition duration-150 ease-soft-out hover:bg-card/90 hover:shadow-glass active:cursor-grabbing",
                           dragId === t.id && "opacity-50"
                         )}
                       >

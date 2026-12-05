@@ -5,9 +5,11 @@ import { FolderSearch } from "lucide-react";
 import { PageContainer } from "@/components/layout";
 import { Alert, Button, EmptyState, Skeleton, TabBar, tabIds, type TabItem } from "@/components/ui";
 import { useAuth } from "@/context";
+import { PHONE_QUERY, useMediaQuery } from "@/hooks";
 import { IdeasTab } from "./ideas";
 import { TasksTab } from "./tasks";
 import { JoinRequestDialog, OverviewTab, ProjectHeader, SettingsTab, TeamTab } from "./sections";
+import { cn } from "@/lib/utils";
 import { useProjectPage } from "./useProjectPage";
 
 type TabId = "overview" | "tasks" | "ideas" | "team" | "settings";
@@ -27,6 +29,7 @@ export const ProjectDetailPage: React.FC = () => {
   const { state, reload, patch } = useProjectPage(projectId);
   const [params, setParams] = useSearchParams();
   const [joinOpen, setJoinOpen] = useState(false);
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   if (state.kind === "loading") {
     return (
@@ -109,7 +112,9 @@ export const ProjectDetailPage: React.FC = () => {
   const ids = tabIds(TAB_PREFIX, tab);
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="space-y-4 sm:space-y-6">
+      {/* Başlık + sekmeler tek cam başlık yüzeyi (telefonda sekmeler ayrı, yapışkan şerit) */}
+      <div className={cn("glass-panel rounded-panel px-4 pt-4 sm:px-6 sm:pt-5", isPhone && "pb-4")}>
       <ProjectHeader
         project={project}
         access={access}
@@ -120,7 +125,16 @@ export const ProjectDetailPage: React.FC = () => {
         onAccessChange={reload}
       />
 
-      <TabBar label="Proje bölümleri" tabs={tabs} active={tab} onChange={setTab} idPrefix={TAB_PREFIX} />
+      {!isPhone && (
+        <TabBar label="Proje bölümleri" tabs={tabs} active={tab} onChange={setTab} idPrefix={TAB_PREFIX} className="mt-4 border-b-0" />
+      )}
+      </div>
+
+      {isPhone && (
+        <div className="glass-panel sticky top-2 z-20 -mt-1 rounded-panel px-2">
+          <TabBar label="Proje bölümleri" tabs={tabs} active={tab} onChange={setTab} idPrefix={TAB_PREFIX} className="border-b-0" />
+        </div>
+      )}
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -132,7 +146,7 @@ export const ProjectDetailPage: React.FC = () => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
         >
           {tab === "overview" && user && (
             <OverviewTab

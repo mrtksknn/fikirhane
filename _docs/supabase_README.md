@@ -18,6 +18,7 @@ Supabase Dashboard → SQL Editor. Her betik tekrar çalıştırılabilir (idemp
 | 12 | `supabase_task_counter.sql` | Görev numarası sayacı (silinen numara tekrar verilmez). 7 ve 10 tekrar çalışırsa bunu da yeniden çalıştırın |
 | 13 | `supabase_calendar.sql` | Panom takvimi: üyesi olduğum projelerin sprintleri |
 | 14 | `supabase_dashboard.sql` | Panom: aktif sprint ilerlemesi (görev sayıları, bana düşen açık iş) |
+| 15 | `supabase_sprint_update.sql` | Sprint güncelleme: ad, hedef ve tarihleri yalnızca sahip değiştirir |
 
 Kurallar
 

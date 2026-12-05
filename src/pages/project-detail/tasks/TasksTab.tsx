@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Flag, ListChecks, Plus, SearchX, Trash2, UserRound } from "lucide-react";
+import { Flag, ListChecks, Pencil, Plus, SearchX, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
 import { TaskCalendar, type CalendarSpan, type CalendarTaskItem } from "@/components/project";
 import { Alert, Button, ConfirmDialog, DropdownSelect, EmptyState, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
 import { formatRange, monthStartISO, todayLocalISO } from "@/lib/date";
@@ -49,6 +49,8 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
   const [mine, setMine] = useState(false);
   const [priority, setPriority] = useState<string>(ALL);
   const [area, setArea] = useState<string>(ALL);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = (mine ? 1 : 0) + (priority !== ALL ? 1 : 0) + (area !== ALL ? 1 : 0);
   const [query, setQuery] = useState("");
 
   const [sheet, setSheet] = useState<TaskSheetProps["open"]>(null);
@@ -57,6 +59,7 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
   const [month, setMonth] = useState(() => monthStartISO(todayLocalISO()));
   const [sprintDialog, setSprintDialog] = useState(false);
   const [deleteSprint, setDeleteSprint] = useState(false);
+  const [editSprint, setEditSprint] = useState(false);
 
   const load = useCallback(async (initial = false) => {
     try {
@@ -188,34 +191,63 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
 
   return (
     <div className="space-y-5">
-      {/* Sprint çubuğu */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <DropdownSelect options={sprintOptions} value={sprint} onChange={setSprint} icon={<Flag className="size-4" />} size="md" />
-          {currentSprint && (currentSprint.start_date || currentSprint.end_date) && (
-            <span className="text-meta tabular-nums text-muted-foreground">{formatRange(currentSprint.start_date, currentSprint.end_date)}</span>
-          )}
+      {/* Sprint çubuğu: üst satır seçici + eylemler, alt satır ilerleme */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="min-w-0 flex-1 sm:flex-none">
+            <DropdownSelect options={sprintOptions} value={sprint} onChange={setSprint} icon={<Flag className="size-4" />} size="md" />
+          </div>
           {isOwner && currentSprint && (
-            <Button variant="ghost" size="icon-sm" aria-label={`${currentSprint.name} sprintini sil`} title="Sprinti sil" onClick={() => setDeleteSprint(true)}>
-              <Trash2 />
-            </Button>
+            <>
+              <Button variant="ghost" size="icon-sm" aria-label={`${currentSprint.name} sprintini düzenle`} title="Sprinti düzenle" onClick={() => setEditSprint(true)}>
+                <Pencil />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`${currentSprint.name} sprintini sil`} title="Sprinti sil" onClick={() => setDeleteSprint(true)}>
+                <Trash2 />
+              </Button>
+            </>
           )}
-          <span className="text-meta text-muted-foreground">
-            · <span className="font-semibold tabular-nums text-foreground">{doneCount}/{sprintTasks.length}</span> tamamlandı
-          </span>
+          <div className="flex items-center gap-2 sm:ml-auto">
+            {isOwner && (
+              <>
+                <Button variant="outline" size="icon-sm" aria-label="Yeni sprint" title="Yeni sprint" onClick={() => setSprintDialog(true)} className="sm:hidden">
+                  <Plus />
+                </Button>
+                <Button variant="outline" size="sm" leftIcon={<Plus />} onClick={() => setSprintDialog(true)} className="hidden sm:inline-flex">
+                  Sprint
+                </Button>
+              </>
+            )}
+            <Button variant="primary" size="sm" leftIcon={<Plus />} onClick={() => openNew()} className="hidden sm:inline-flex">
+              Görev ekle
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          {isOwner && (
-            <Button variant="outline" size="sm" leftIcon={<Plus />} onClick={() => setSprintDialog(true)}>
-              Sprint
-            </Button>
+        <div className="flex items-center gap-3 text-meta text-muted-foreground">
+          <span className="shrink-0">
+            <span className="font-semibold tabular-nums text-foreground">{doneCount}/{sprintTasks.length}</span> tamamlandı
+          </span>
+          <span className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
+            <span
+              className="block h-full rounded-full bg-primary"
+              style={{ width: `${sprintTasks.length ? Math.round((doneCount / sprintTasks.length) * 100) : 0}%` }}
+            />
+          </span>
+          {currentSprint && (currentSprint.start_date || currentSprint.end_date) && (
+            <span className="shrink-0 tabular-nums">{formatRange(currentSprint.start_date, currentSprint.end_date)}</span>
           )}
-          <Button variant="primary" size="sm" leftIcon={<Plus />} onClick={() => openNew()}>
-            Görev ekle
-          </Button>
         </div>
       </div>
-      {currentSprint?.goal && <p className="-mt-2 text-sm text-muted-foreground">Hedef: {currentSprint.goal}</p>}
+      {/* Telefon: ana eylem başparmağın altında, sekme çubuğunun üstünde yüzer */}
+      <Button
+        variant="primary"
+        leftIcon={<Plus />}
+        onClick={() => openNew()}
+        className={cn("fixed bottom-28 right-4 z-30 h-12 rounded-full px-5 shadow-glass-lg sm:hidden", view === "calendar" && "hidden")}
+      >
+        Görev ekle
+      </Button>
+      {currentSprint?.goal && <p className="-mt-2 line-clamp-2 text-sm text-muted-foreground">Hedef: {currentSprint.goal}</p>}
 
       {/* Süzgeçler */}
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
@@ -230,6 +262,20 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
               { value: "calendar", label: "Takvim" },
             ]}
           />
+          {/* Telefonda süzgeçler tek düğmenin arkasında; masaüstünde hep açık */}
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((o) => !o)}
+            className="glass-control inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-meta font-medium text-foreground md:hidden"
+          >
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+            Süzgeç
+            {activeFilters > 0 && (
+              <span className="rounded-full bg-primary px-1.5 text-caption font-semibold tabular-nums text-primary-foreground">{activeFilters}</span>
+            )}
+          </button>
+          <div className={cn("w-full flex-wrap items-center gap-2 md:flex md:w-auto", filtersOpen ? "flex" : "hidden")}>
           <button
             type="button"
             aria-pressed={mine}
@@ -250,8 +296,9 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
           {areas.length > 0 && (
             <DropdownSelect options={[{ id: ALL, label: "Tüm alanlar" }, ...areas.map((a) => ({ id: a, label: a }))]} value={area} onChange={setArea} />
           )}
+          </div>
         </div>
-        <SearchInput value={query} onChange={setQuery} placeholder="Görev ya da kod ara" aria-label="Görevlerde ara" size="md" className="lg:max-w-xs" />
+        <SearchInput value={query} onChange={setQuery} placeholder="Görev ya da kod ara" aria-label="Görevlerde ara" size="md" className={cn("lg:max-w-xs", view === "calendar" && "hidden md:flex")} />
       </div>
 
       {tasks.length === 0 ? (
@@ -326,6 +373,20 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
           setSprints((list) => [...list, s]);
           setSprint(s.id);
           toast.success(`${s.name} oluşturuldu.`);
+        }}
+      />
+
+      <SprintDialog
+        isOpen={editSprint && !!currentSprint}
+        projectId={projectId}
+        existingCount={sprints.length}
+        sprint={currentSprint}
+        onClose={() => setEditSprint(false)}
+        onCreated={() => setEditSprint(false)}
+        onUpdated={(s) => {
+          setEditSprint(false);
+          setSprints((list) => list.map((x) => (x.id === s.id ? s : x)));
+          toast.success(`${s.name} güncellendi.`);
         }}
       />
 

@@ -15,19 +15,20 @@
   display: none;
 }
 
+/* Azaltılmış hareket: sürekli animasyonlar durur; renk/opaklık geçişleri
+   kalır (neyin değiştiğini göstermeye devam eder), kayma/ölçek kalkar. */
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after,
-  .aurora-cursor {
+  .pulse-dot::after {
     display: none;
   }
-  .aurora-blob,
-  .pulse-dot::after {
-    animation: none !important;
+  .aurora-wash {
+    animation: none;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .skeleton {
+    animation: none;
+  }
+  .tooltip-label {
+    transform: none !important;
   }
 }

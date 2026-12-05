@@ -3,23 +3,21 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { ProductPreview } from "./ProductPreview";
 
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
+const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
 const COPY = {
   login: {
     heading: "Fikirden projeye, ekiple birlikte.",
-    highlight: "ekiple",
     text: "Projeni aç, işleri ekibinle paylaş, her adımı tek yerden takip et.",
   },
   register: {
     heading: "Bir fikirle başla, ekibini kur.",
-    highlight: "ekibini",
     text: "Ücretsiz hesabını oluştur. Projene kimin katılacağına sen karar verirsin.",
   },
 } as const;
 
-/** Kelimeler bulanıklıktan netleşerek sırayla belirir */
-const RevealHeading: React.FC<{ text: string; highlight: string }> = ({ text, highlight }) => {
+/** Giriş sayfasının tek koreografisi: kelimeler 40ms aralıkla, 0.3em yükselerek belirir */
+const RevealHeading: React.FC<{ text: string }> = ({ text }) => {
   const words = text.split(" ");
   return (
     <h1 className="font-display text-headline font-semibold tracking-display text-foreground sm:text-5xl lg:text-hero">
@@ -28,10 +26,10 @@ const RevealHeading: React.FC<{ text: string; highlight: string }> = ({ text, hi
         {words.map((word, i) => (
           <React.Fragment key={word + i}>
             <motion.span
-              className={cn("inline-block", word.startsWith(highlight) && "text-primary")}
-              initial={{ opacity: 0, y: "0.35em", filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.7, delay: 0.08 + i * 0.06, ease: EASE }}
+              className="inline-block"
+              initial={{ opacity: 0, y: "0.3em" }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.04 + i * 0.04, ease: EASE }}
             >
               {word}
             </motion.span>{" "}
@@ -61,7 +59,7 @@ export const AuthHero: React.FC<AuthHeroProps> = ({ mode, className }) => {
           transition={{ duration: 0.22, ease: EASE }}
           className="space-y-4"
         >
-          <RevealHeading text={copy.heading} highlight={copy.highlight} />
+          <RevealHeading text={copy.heading} />
           <p className="mx-auto max-w-measure-tight text-body text-muted-foreground sm:text-base lg:mx-0">
             {copy.text}
           </p>

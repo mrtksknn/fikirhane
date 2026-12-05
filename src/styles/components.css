@@ -1,15 +1,28 @@
 /* =====================================================================
-   FikirHane — Bileşen sınıfları (cam, aurora, CTA, iskelet)
+   FikirHane — Bileşen sınıfları (yüzey, zemin, CTA, iskelet)
    Tailwind "components" katmanından sonra, "utilities" katmanından önce
    gelir: Tailwind yardımcı sınıfları bu dosyadakileri her zaman ezer.
    Yeni sınıf eklemeden önce: _docs/css-rules.md
+
+   NOT — adlandırma: `.glass-*` sınıf adları kodda geniş kullanımda olduğu
+   için korunur; uygulamaları "Sakin Atölye" yönüne göre MAT yüzeydir.
+     .glass-panel    opak yüzey: 1px çizgi + tek yumuşak gölge
+     .glass-liquid   gezinme yüzeyi (panel ile aynı, ince farkla)
+     .glass-popover  açılır menü / modal / bildirim: büyük gölge
+     .glass-field    form alanı
+     .glass-control  ikincil kontrol (nötr, kuyu zeminli)
+     .glass-lens     seçili gezinme öğesi: kobalt-sis zemin
+     .glass-droplet  seçili segment: yükselmiş yüzey
+   Saydamlık + bulanıklık yalnızca üstte yüzen, altından içerik kayan
+   yüzeylerde kalır (.float-surface: mobil sekme çubuğu, alttan panel).
    ===================================================================== */
 
 @tailwind components;
 
 /* =====================================================================
-   Aurora arka plan (components/layout/AuroraBackground.tsx)
-   Yalnızca transform animasyonu: GPU'da, yeniden düzen (layout) yok.
+   Zemin (components/layout/AuroraBackground.tsx)
+   Statik: taban + tek kobalt aydınlığı (sol üst) + hafif sıcak yansıma
+   (sağ alt). Animasyon, ızgara, gren ve imleç hüzmesi yok.
    ===================================================================== */
 
 .aurora {
@@ -19,343 +32,166 @@
   overflow: hidden;
   pointer-events: none;
   background: var(--aurora-base);
-  transition: background 600ms ease;
+  transition: background 300ms ease;
 }
-
-.aurora-blob {
+.aurora-wash {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(72px);
-  will-change: transform;
-  transition: background-color 600ms ease;
+  transition: background-color 300ms ease;
 }
-.aurora-blob--1 {
-  width: 62vmax; height: 62vmax;
-  left: -18vmax; top: -24vmax;
-  background: var(--aurora-1);
-  animation: aurora-drift-1 26s ease-in-out infinite alternate;
+.aurora-wash--1 {
+  width: 60vmax;
+  height: 60vmax;
+  left: -16vmax;
+  top: -24vmax;
+  background: radial-gradient(closest-side, var(--aurora-1), transparent);
+  animation: wash-drift-a 48s ease-in-out infinite alternate;
 }
-.aurora-blob--2 {
-  width: 52vmax; height: 52vmax;
-  right: -16vmax; top: -10vmax;
-  background: var(--aurora-2);
-  animation: aurora-drift-2 32s ease-in-out infinite alternate;
+.aurora-wash--2 {
+  width: 52vmax;
+  height: 52vmax;
+  right: -14vmax;
+  bottom: -22vmax;
+  background: radial-gradient(closest-side, var(--aurora-2), transparent);
+  animation: wash-drift-b 56s ease-in-out infinite alternate;
 }
-.aurora-blob--3 {
-  width: 34vmax; height: 34vmax;
-  right: 8vmax; bottom: -14vmax;
-  background: var(--aurora-3);
-  animation: aurora-drift-3 22s ease-in-out infinite alternate;
+.aurora-wash--3 {
+  width: 44vmax;
+  height: 44vmax;
+  right: 8vmax;
+  top: -18vmax;
+  background: radial-gradient(closest-side, var(--aurora-3), transparent);
+  animation: wash-drift-b 64s ease-in-out infinite alternate-reverse;
 }
-.aurora-blob--4 {
-  width: 56vmax; height: 56vmax;
-  left: 14vmax; bottom: -30vmax;
-  background: var(--aurora-4);
-  animation: aurora-drift-4 36s ease-in-out infinite alternate;
-}
-
-@keyframes aurora-drift-1 {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(12vmax, 8vmax, 0) scale(1.12); }
-  100% { transform: translate3d(4vmax, 16vmax, 0) scale(0.94); }
-}
-@keyframes aurora-drift-2 {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(-14vmax, 10vmax, 0) scale(0.9); }
-  100% { transform: translate3d(-6vmax, -4vmax, 0) scale(1.1); }
-}
-@keyframes aurora-drift-3 {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(-18vmax, -10vmax, 0) scale(1.2); }
-  100% { transform: translate3d(-8vmax, -18vmax, 0) scale(0.9); }
-}
-@keyframes aurora-drift-4 {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(10vmax, -12vmax, 0) scale(1.08); }
-  100% { transform: translate3d(-10vmax, -6vmax, 0) scale(0.96); }
-}
-
-/* İmleci yumuşakça takip eden ışık hüzmesi (yalnızca hassas işaretçi) */
-.aurora-cursor {
-  position: absolute;
-  width: 40vmax; height: 40vmax;
-  left: 0; top: 0;
-  margin: -20vmax 0 0 -20vmax;
-  border-radius: 9999px;
-  background: radial-gradient(circle, var(--aurora-1) 0%, transparent 62%);
-  opacity: 0.55;
-  will-change: transform;
-}
-
-/* İnce nokta ızgarası: cam katmanlarına derinlik zemini */
-.aurora-grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--aurora-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
-}
-
-.aurora-vignette {
-  position: absolute;
-  inset: 0;
-  background: var(--aurora-vignette);
-}
-
-/* Film greni: bantlaşmayı (banding) önler, cama malzeme hissi verir */
-.aurora-grain {
-  position: absolute;
-  inset: -50%;
-  opacity: var(--aurora-grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
+/* Çok yavaş süzülme: yalnızca transform, cama canlılık verir */
+@keyframes wash-drift-a { to { transform: translate3d(6vmax, 5vmax, 0); } }
+@keyframes wash-drift-b { to { transform: translate3d(-6vmax, -4vmax, 0); } }
 
 /* =====================================================================
-   Cam bileşen sınıfları
+   Yüzey sınıfları
    ===================================================================== */
 
-/* Ana cam panel — header, footer, kartlar, liste paneli.
+/* Ana yüzey — header, footer, kartlar, liste paneli.
    :where() ile özgüllük sıfır: Tailwind'in fixed/absolute sınıfları ezer. */
 :where(.glass-panel) {
   position: relative;
   isolation: isolate;
 }
-/* Liquid glass: üç katman tek arka planda.
-   1) kavis ışığı (sheen): sol üstten düşen yumuşak yansıma
-   2) cam yüzey (--glass-surface)
-   3) kenar (rim): köşelerde parlayan, ortada sönen gradyan kenarlık (border-box)
-   İç gölge camın kalınlığını verir; dış gölge yüzdürür. */
 .glass-panel {
-  background:
-    radial-gradient(140% 90% at 0% 0%, var(--glass-sheen), transparent 46%) padding-box,
-    var(--glass-surface) padding-box,
-    linear-gradient(
-        145deg,
-        var(--glass-rim-bright),
-        var(--glass-rim-dim) 30%,
-        var(--glass-rim-dim) 70%,
-        var(--glass-rim-bright)
-      )
-      border-box;
+  background: var(--glass-sheen), var(--glass-surface);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border: 1px solid transparent;
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 -14px 28px -22px var(--glass-depth),
-    var(--glass-shadow);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
-/* Gezinme ve kontrol camı: daha kalın, daha canlı, alt köşede renkli kırılma.
-   İçerik kartları sade .glass-panel'de kalır (okunurluk önce). */
+/* Gezinme yüzeyi (masaüstü rayı): panel ile aynı yüzey, aynı dil */
+/* Gezinme yüzeyi: panel + biraz daha yoğun cam */
 .glass-liquid {
-  background:
-    radial-gradient(120% 70% at 0% 0%, var(--glass-sheen), transparent 50%) padding-box,
-    radial-gradient(110% 60% at 100% 100%, var(--glass-caustic), transparent 62%) padding-box,
-    var(--glass-surface) padding-box,
-    linear-gradient(
-        160deg,
-        var(--glass-rim-bright),
-        var(--glass-rim-dim) 26%,
-        var(--glass-rim-dim) 74%,
-        var(--glass-rim-bright)
-      )
-      border-box;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(var(--glass-liquid-saturate));
-  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(var(--glass-liquid-saturate));
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 1px 0 0 0 var(--glass-rim-dim),
-    inset 0 -18px 32px -24px var(--glass-depth),
-    var(--glass-shadow-lg);
+  --glass-blur: 28px;
 }
 
-/* Seçili gezinme öğesi: cam içinde kobalt bir damla (mercek) */
+/* Seçili gezinme öğesi: kobalt-sis zemin, ince kobalt çizgi */
 .glass-lens {
-  background:
-    radial-gradient(120% 90% at 30% 0%, var(--glass-highlight), transparent 55%) padding-box,
-    linear-gradient(180deg, hsl(var(--primary) / 0.16), hsl(var(--primary) / 0.08)) padding-box,
-    linear-gradient(160deg, hsl(var(--primary) / 0.45), hsl(var(--primary) / 0.1) 50%, hsl(var(--primary) / 0.35))
-      border-box;
-  border: 1px solid transparent;
+  background: linear-gradient(160deg, hsl(0 0% 100% / 0.55), hsl(var(--primary) / 0.14));
   box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 -8px 14px -10px hsl(var(--primary) / 0.4),
-    0 8px 18px -10px hsl(var(--primary) / 0.55);
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.7),
+    inset 0 0 0 1px hsl(var(--primary) / 0.2),
+    0 4px 12px -6px hsl(var(--primary) / 0.4);
+}
+.dark .glass-lens {
+  background: linear-gradient(160deg, hsl(0 0% 100% / 0.1), hsl(var(--primary) / 0.2));
+  box-shadow:
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.16),
+    inset 0 0 0 1px hsl(var(--primary) / 0.28);
 }
 
-/* İmleç ışığı: iç parıltı + kenarda ışık çizgisi.
-   --mx / --my, App.tsx'teki tek bir pointermove dinleyicisinden gelir. */
-.glass-panel::before,
-.glass-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 400ms var(--ease-out-expo);
-}
-.glass-panel::before {
-  z-index: -1;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    var(--spotlight),
-    transparent 60%
-  );
-}
-.glass-panel::after {
-  inset: -1px;
-  padding: 1px;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    var(--spotlight-edge),
-    transparent 65%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-.glass-panel[data-lit]::before,
-.glass-panel[data-lit]::after {
-  opacity: 1;
-}
-
-/* Açılır menü / modal / bildirim */
+/* Açılır menü / modal / bildirim: bir kat daha büyük gölge */
 .glass-popover {
-  background:
-    radial-gradient(140% 80% at 0% 0%, var(--glass-sheen), transparent 45%) padding-box,
-    linear-gradient(var(--glass-popover), var(--glass-popover)) padding-box,
-    linear-gradient(150deg, var(--glass-rim-bright), var(--glass-rim-dim) 35%, var(--glass-rim-dim) 65%, var(--glass-rim-bright))
-      border-box;
-  -webkit-backdrop-filter: blur(28px) saturate(var(--glass-liquid-saturate));
-  backdrop-filter: blur(28px) saturate(var(--glass-liquid-saturate));
-  border: 1px solid transparent;
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    inset 0 -14px 26px -22px var(--glass-depth),
-    var(--glass-shadow-lg);
+  background: var(--glass-sheen), var(--glass-popover);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-lg);
+}
+
+/* Üstte yüzen, altından içerik kayan yüzey (mobil sekme çubuğu, alttan panel) */
+.float-surface {
+  background: var(--float-surface);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--float-border);
+  box-shadow: var(--glass-shadow-lg);
 }
 
 /* Form alanı */
 .glass-field {
   background: var(--glass-field);
   border: 1px solid var(--glass-field-border);
-  box-shadow: inset 0 1px 0 0 var(--glass-field-highlight);
   transition:
-    background-color 200ms var(--ease-out-expo),
-    border-color 200ms var(--ease-out-expo),
-    box-shadow 260ms var(--ease-out-expo);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 200ms var(--ease-out-expo);
 }
-.glass-field:hover:not(:disabled) {
-  border-color: var(--glass-field-border-hover);
+@media (hover: hover) and (pointer: fine) {
+  .glass-field:hover:not(:disabled):not(:focus-visible) {
+    border-color: var(--glass-field-border-hover);
+  }
 }
 .glass-field:focus-visible {
   outline: none;
   background: var(--glass-field-focus);
   border-color: hsl(var(--primary));
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-field-highlight),
-    0 0 0 4px hsl(var(--ring) / 0.16),
-    0 8px 24px -12px hsl(var(--primary) / 0.45);
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.16);
 }
 
-/* Cam üzerindeki ikincil kontrol */
+/* İkincil kontrol: nötr, kuyu zeminli, 1px çizgi */
 .glass-control {
-  background:
-    radial-gradient(120% 90% at 20% 0%, var(--glass-sheen), transparent 55%),
-    var(--glass-field);
+  background: var(--glass-field);
   border: 1px solid var(--glass-field-border);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-field-highlight),
-    inset 0 -6px 12px -10px var(--glass-depth);
   transition:
-    background-color 200ms var(--ease-out-expo),
-    border-color 200ms var(--ease-out-expo),
-    transform 200ms var(--ease-out-expo);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--ease-out-expo);
 }
-.glass-control:hover:not(:disabled) {
-  background: var(--glass-field-hover);
-  border-color: var(--glass-field-border-hover);
+@media (hover: hover) and (pointer: fine) {
+  .glass-control:hover:not(:disabled) {
+    background: var(--glass-field-hover);
+    border-color: var(--glass-field-border-hover);
+  }
 }
 
 /* =====================================================================
-   Ana eylem (CTA) — kıvılcım: üzerinden geçen ışık şeridi
+   Ana eylem (CTA) — kıvılcım: düz amber, parıltısız.
+   Basınca küçülme Button.tsx'te (whileTap); hover'da yalnızca renk.
    ===================================================================== */
 .btn-spark {
-  overflow: hidden;
-  isolation: isolate;
-  background-image: linear-gradient(
-    180deg,
-    hsl(var(--cta-hover)) 0%,
-    hsl(var(--cta)) 100%
-  );
+  background-color: hsl(var(--cta));
   box-shadow:
-    inset 0 1px 0 0 hsl(0 0% 100% / 0.45),
-    0 1px 2px 0 hsl(var(--foreground) / 0.14),
-    0 8px 22px -8px hsl(var(--cta) / 0.7);
+    inset 0 1px 0 0 hsl(0 0% 100% / 0.28),
+    0 1px 2px 0 hsl(var(--foreground) / 0.14);
   transition:
-    box-shadow 300ms var(--ease-out-expo),
-    transform 300ms var(--ease-out-expo),
-    filter 200ms ease;
+    background-color 160ms ease,
+    box-shadow 200ms var(--ease-out-expo),
+    transform 160ms var(--ease-out-expo);
 }
-.btn-spark::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    hsl(0 0% 100% / 0.55) 50%,
-    transparent 65%
-  );
-  transform: translateX(-120%);
-  transition: transform 700ms var(--ease-out-expo);
-}
-.btn-spark:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: saturate(1.08);
-  box-shadow:
-    inset 0 1px 0 0 hsl(0 0% 100% / 0.5),
-    0 2px 4px 0 hsl(var(--foreground) / 0.12),
-    0 14px 30px -10px hsl(var(--cta) / 0.85);
-}
-.btn-spark:hover:not(:disabled)::after {
-  transform: translateX(120%);
+@media (hover: hover) and (pointer: fine) {
+  .btn-spark:hover:not(:disabled) {
+    background-color: hsl(var(--cta-hover));
+  }
 }
 
 /* Kobalt (marka) yüzeyi: logo, avatar */
 .brand-surface {
-  background-image: linear-gradient(
-    145deg,
-    hsl(var(--primary-hover)) 0%,
-    hsl(var(--primary)) 55%,
-    hsl(194 74% 56%) 130%
-  );
-  box-shadow:
-    inset 0 1px 0 0 hsl(0 0% 100% / 0.35),
-    0 6px 16px -6px hsl(var(--primary) / 0.6);
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.22);
 }
-
 /* Dark modda kobalt açılır; beyaz harf kontrastı için marka yüzeyi derin kalır */
 .dark .brand-surface {
   color: hsl(0 0% 100%);
-  background-image: linear-gradient(
-    145deg,
-    hsl(226 76% 47%) 0%,
-    hsl(226 81% 58%) 60%,
-    hsl(194 74% 50%) 130%
-  );
-  box-shadow:
-    inset 0 1px 0 0 hsl(0 0% 100% / 0.25),
-    0 6px 18px -6px hsl(226 90% 55% / 0.55);
+  background-color: hsl(226 62% 50%);
+  box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.18);
 }
 
 /* =====================================================================
@@ -494,16 +330,12 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Seçili segment: kontrol camının içinde yükselen parlak damla */
+/* Seçili segment: kontrol zemininden yükselmiş yüzey */
 .glass-droplet {
-  background:
-    radial-gradient(120% 100% at 30% 0%, var(--glass-highlight), transparent 60%) padding-box,
-    linear-gradient(hsl(var(--card) / 0.88), hsl(var(--card) / 0.72)) padding-box,
-    linear-gradient(160deg, var(--glass-rim-bright), var(--glass-rim-dim) 50%, var(--glass-rim-bright)) border-box;
-  border: 1px solid transparent;
+  background: hsl(var(--card));
   box-shadow:
-    inset 0 -4px 8px -6px var(--glass-depth),
-    0 6px 14px -8px hsl(var(--primary) / 0.45);
+    0 0 0 1px hsl(var(--foreground) / 0.08),
+    0 1px 2px 0 hsl(var(--foreground) / 0.1);
 }
 
 /* İpucu (ui/Tooltip): üzerine gelince ya da klavye odağında görünür */
@@ -693,16 +525,12 @@
   }
 }
 
-/* Azaltılmış saydamlık tercihi: cam opak yüzeye döner (bulanıklık ve renkli ışık kalkar) */
+/* Azaltılmış saydamlık tercihi: yüzen yüzeyler opak olur */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel,
-  .glass-liquid,
-  .glass-popover {
+  .float-surface {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background:
-      linear-gradient(var(--glass-solid), var(--glass-solid)) padding-box,
-      linear-gradient(var(--glass-border), var(--glass-border)) border-box;
+    background: var(--glass-solid);
   }
 }
 

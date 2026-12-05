@@ -16,14 +16,14 @@ export const MobileTopBar: React.FC = () => (
   </div>
 );
 
-/** Mobil alt sekme çubuğu: yüzen liquid glass, 4 ana sayfa, 56px dokunma alanı, ev çubuğu payı */
+/** Mobil alt sekme çubuğu: yüzen, hafif saydam yüzey, 4 ana sayfa, 56px dokunma alanı, ev çubuğu payı */
 export const MobileTabBar: React.FC = () => {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const active = activeNavId(pathname, user?.username);
 
   return (
-    <nav aria-label="Ana menü" className="glass-panel glass-liquid pb-safe fixed inset-x-3 bottom-3 z-nav rounded-panel md:hidden">
+    <nav aria-label="Ana menü" className="float-surface pb-safe fixed inset-x-3 bottom-3 z-nav rounded-panel md:hidden">
       <ul className="relative z-10 grid grid-cols-4 gap-1 p-1.5">
         {NAV_ITEMS.map(({ id, label, path, icon: Icon }) => {
           const isActive = active === id;
@@ -41,7 +41,7 @@ export const MobileTabBar: React.FC = () => {
                   <motion.span
                     layoutId="tabbar-active"
                     className="glass-lens absolute inset-0 rounded-tile"
-                    transition={{ type: "spring", stiffness: 450, damping: 36 }}
+                    transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                     aria-hidden="true"
                   />
                 )}

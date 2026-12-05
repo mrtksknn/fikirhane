@@ -27,7 +27,7 @@ export const Alert: React.FC<AlertProps> = ({ tone = "error", children, classNam
     <motion.div
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
       role={tone === "error" ? "alert" : "status"}
       className={cn("flex items-start gap-2 rounded-lg border px-3 py-2.5 text-meta", box, className)}
     >

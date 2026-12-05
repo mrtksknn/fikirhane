@@ -67,7 +67,7 @@ export const ProfileEditForm: React.FC<ProfileEditFormProps> = ({ userId, profil
     <motion.form
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
       onSubmit={handleSubmit}
       aria-labelledby="profile-edit-title"
       className="glass-panel rounded-panel p-6 sm:p-8"

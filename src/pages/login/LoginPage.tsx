@@ -10,7 +10,7 @@ export interface LoginPageProps {
   onSuccess?: (user?: AuthUser) => void;
 }
 
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
+const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
 const CARD_COPY = {
   login: {
@@ -45,19 +45,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ authMode = "login", onNavi
         <AuthHero mode={authMode} className="mx-auto max-w-xl lg:mx-0" />
 
         <motion.div
-          initial={{ opacity: 0, x: 20, filter: "blur(6px)" }}
-          animate={{ opacity: 1, x: 0, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-          transition={{ duration: 0.55, delay: 0.16, ease: EASE }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1, ease: EASE }}
           className="order-first mx-auto w-full max-w-form lg:order-none lg:mr-0"
         >
           <Card isGlass className="rounded-panel">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={authMode}
-                initial={{ opacity: 0, x: authMode === "register" ? 16 : -16 }}
+                initial={{ opacity: 0, x: authMode === "register" ? 12 : -12 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: authMode === "register" ? -16 : 16 }}
-                transition={{ duration: 0.28, ease: EASE }}
+                exit={{ opacity: 0, x: authMode === "register" ? -12 : 12 }}
+                transition={{ duration: 0.2, ease: EASE }}
               >
                 <CardHeader className="relative z-10 space-y-1 pb-4">
                   <CardTitle className="text-2xl font-semibold tracking-heading text-foreground">{copy.title}</CardTitle>

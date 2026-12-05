@@ -24,10 +24,10 @@ export const MyProjectCard: React.FC<MyProjectCardProps> = ({ project: p, index 
     <motion.li
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.04, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.04, ease: [0.23, 1, 0.32, 1] }}
       className="h-full"
     >
-      <article className="glass-panel group flex h-full flex-col rounded-card p-5 transition-shadow duration-300 hover:shadow-glass-lg">
+      <article className="glass-panel group flex h-full flex-col rounded-card p-5 transition-shadow duration-200 hover:shadow-glass-lg">
         <Link
           to={`/projects/${p.id}`}
           aria-label={p.title}

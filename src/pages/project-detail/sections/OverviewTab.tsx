@@ -1,6 +1,6 @@
 import React from "react";
 import { CalendarDays, ExternalLink, Flag, Target, Users } from "lucide-react";
-import { AvatarStack, Button } from "@/components/ui";
+import { Avatar, Button } from "@/components/ui";
 import { formatDate, formatRelative } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { ProjectInfo, TeamMember } from "@/types";
@@ -146,10 +146,17 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               Ekip
               <span className="text-meta font-normal tabular-nums text-muted-foreground">{members.length}</span>
             </h2>
-            <div className="mt-3">
-              <AvatarStack names={members.map((m) => m.full_name || m.username)} max={6} size="md" />
-            </div>
-            <Button variant="ghost" size="sm" className="-ml-3 mt-3" onClick={onOpenTeam}>
+            <ul className="mt-3 space-y-2">
+              {members.slice(0, 4).map((m) => (
+                <li key={m.user_id} className="flex items-center gap-2.5">
+                  <Avatar name={m.full_name || m.username} size="sm" />
+                  <span className="min-w-0 flex-1 truncate text-sm text-foreground">{m.full_name || m.username}</span>
+                  <span className="shrink-0 text-caption text-muted-foreground">{m.role === "owner" ? "Sahip" : m.title || "Üye"}</span>
+                </li>
+              ))}
+            </ul>
+            {members.length > 4 && <p className="mt-2 text-caption text-muted-foreground">+{members.length - 4} kişi daha</p>}
+            <Button variant="outline" size="sm" className="mt-3" onClick={onOpenTeam}>
               Ekibi gör
             </Button>
           </div>

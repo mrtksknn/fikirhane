@@ -114,7 +114,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       layout
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: dragging ? 0.4 : 1, y: 0 }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
       className="list-none"
     >
       <div

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, SegmentedControl } from "@/components/ui";
+import { PHONE_QUERY, useMediaQuery } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { TASK_STATUSES, type TaskStatus, type TeamTask } from "@/types";
 import { TaskCard } from "./TaskCard";
@@ -27,6 +28,8 @@ export interface TaskBoardProps {
 export const TaskBoard: React.FC<TaskBoardProps> = ({ tasks, projectTitle, onOpen, onAdd, onMove }) => {
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<TaskStatus | null>(null);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [phoneStatus, setPhoneStatus] = useState<TaskStatus>("Yapılacak");
 
   const byStatus = (s: TaskStatus) =>
     tasks.filter((t) => t.status === s).sort((a, b) => a.position - b.position || a.number - b.number);
@@ -39,6 +42,37 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({ tasks, projectTitle, onOpe
     const task = tasks.find((t) => t.id === id);
     if (task && task.status !== status) onMove(task, status);
   };
+
+  /* Telefon: dört dar sütun yerine durum sekmeleri + tek liste (başparmakla erişilir, yatay kaydırma yok) */
+  if (isPhone) {
+    const list = byStatus(phoneStatus);
+    return (
+      <div className="space-y-3">
+        <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
+          <SegmentedControl<TaskStatus>
+            label="Duruma göre"
+            value={phoneStatus}
+            onChange={setPhoneStatus}
+            options={TASK_STATUSES.map((s) => ({ value: s, label: s, count: byStatus(s).length }))}
+          />
+        </div>
+        <ul className="flex flex-col gap-2" aria-label={`${phoneStatus} görevleri`}>
+          {list.length === 0 ? (
+            <li className="glass-panel flex flex-col items-center gap-3 rounded-card p-6 text-center text-sm text-muted-foreground">
+              Bu durumda görev yok.
+              <Button variant="outline" size="sm" leftIcon={<Plus />} onClick={() => onAdd(phoneStatus)}>
+                Görev ekle
+              </Button>
+            </li>
+          ) : (
+            list.map((t) => (
+              <TaskCard key={t.id} task={t} projectTitle={projectTitle} onOpen={onOpen} onStatusChange={onMove} onDragStart={setDragId} onDragEnd={() => setDragId(null)} dragging={false} />
+            ))
+          )}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">

@@ -101,14 +101,14 @@ components:
 
 **Creative North Star: "Buzlu Atölye"**
 
-FikirHane bir atölyedir: fikirler masaya konur, ekip etrafında toplanır, iş paylaşılır. Arayüz bu atölyenin buzlu cam bölmeleridir. Arkada yavaşça kayan kobalt ve camgöbeği bir aurora vardır; önde her şey cam panellerin üzerinde, net ve okunur durur. Cam derinlik verir, içeriğin önüne geçmez.
+FikirHane bir atölyedir: fikirler masaya konur, ekip etrafında toplanır, iş paylaşılır. Arayüz bu atölyenin sıvı cam bölmeleridir. Arkada çok yavaş süzülen kobalt, amber ve camgöbeği ışık kümeleri vardır; önde her şey cam panellerin üzerinde, net ve okunur durur. Cam derinlik verir, içeriğin önüne geçmez; hareket minimaldir.
 
 Sistem iki ayrı ışıkla çalışır. Gündüz (light) porselen zemin, soğuk ve aydınlık. Gece (dark) mürekkep laciverdi, kendi ışığıyla tasarlanmış; gündüzün ters çevrilmiş hali değildir. İki temada da sıcak renk tek bir yerde parlar: sayfanın ana eylemi.
 
 Uygulama sayfaları (Panom, Projelerim, Proje Detay) **dengeli** yoğunluktadır: gövde yazısı 14px, kart içi boşluk 16–24px. Bilgi sığar ama cam nefes alır. Giriş sayfası daha ferah ve sahnelidir.
 
 **Key Characteristics:**
-- Liquid glass paneller canlı aurora üzerinde: kenar parlaması, kavis ışığı, iç derinlik; statik görsel yok.
+- Liquid glass paneller renkli ışık kümeleri üzerinde: bulanık + saydam yüzey, 1px iç üst ışık çizgisi, ince parıltı (sheen); statik görsel yok.
 - 60-30-10: porselen/mürekkep zemin, kobalt marka, kıvılcım tek eylem.
 - Bricolage Grotesque başlık, Instrument Sans metin.
 - Yumuşak, büyük köşeler (14–28px); keskin köşe yok.
@@ -171,7 +171,7 @@ Soğuk ve sakin bir zemin, güvenilir bir kobalt marka rengi ve kıvrak bir ambe
 
 ## Elevation & Depth
 
-Derinlik üç katmandan gelir: **aurora** (en arka, hareketli ışık), **cam** (bulanıklık + saydam yüzey + üst kenarda ışık çizgisi) ve **gölge** (yumuşak, mavi tonlu, ofsetli). Düz gri gölge kullanılmaz.
+Derinlik üç katmandan gelir: **ışık kümeleri** (en arka, çok yavaş hareket), **cam** (bulanıklık + saydam yüzey + üst kenarda ışık çizgisi) ve **gölge** (yumuşak, mavi tonlu). Düz gri gölge kullanılmaz.
 
 ### Shadow Vocabulary
 - **Cam** (`shadow-glass`): Kart, panel, kenar çubuğu. Dinlenme hali.
@@ -183,9 +183,9 @@ Derinlik üç katmandan gelir: **aurora** (en arka, hareketli ışık), **cam** 
 ### Named Rules
 **The Cam Okunur Rule.** Cam her zaman yeterince opaktır: metin cam üzerinde de 4.5:1 kontrastı tutar. Bulanıklık okunurluğu kurtarmak için artırılmaz; yüzey opaklığı artırılır.
 
-**The Liquid Glass Rule.** Cam üç katmandır: kavis ışığı (`--glass-sheen`, sol üst), cam yüzey, köşelerde parlayıp ortada sönen gradyan kenar (`--glass-rim-*`). İç gölge (`--glass-depth`) kalınlık verir. Gezinme ve kontroller en güçlü camı alır (`.glass-liquid`: daha çok bulanıklık, canlı renk, alt köşede renkli kırılma `--glass-caustic`); içerik kartları sade `.glass-panel`'de kalır. Seçili gezinme öğesi kobalt bir damladır (`.glass-lens`), seçili segment parlak bir damladır (`.glass-droplet`). Azaltılmış saydamlık tercihinde cam opak yüzeye döner.
+**The Liquid Glass Rule.** Cam: `blur 22px + saturate 170%`, saydam yüzey (`--glass-surface`), 160° ince parıltı (`--glass-sheen`), iç üst ışık çizgisi (`--glass-rim`) ve tek yumuşak gölge. Gezinme rayı daha yoğun cam alır (`.glass-liquid`, blur 28px); içerik kartları sade `.glass-panel`'de kalır; form alanları %60 opaklıkla okunur kalır. Seçili gezinme öğesi kobalt tonlu cam lenstir (`.glass-lens`), seçili segment yükselmiş yüzeydir (`.glass-droplet`). İç içe en fazla iki cam katmanı. Azaltılmış saydamlık tercihinde yüzen cam opak yüzeye döner.
 
-**The İmleç Işığı Rule.** Cam paneller imleci yumuşak bir kobalt ışıkla izler (`data-lit`). Bu ışık yalnızca hassas işaretçide ve hareket azaltılmamışsa yanar.
+**The Minimal Motion Rule.** Tek eğri `cubic-bezier(0.23,1,0.32,1)`; basma 120ms, hover/renk 150ms, menü/modal 200–220ms, sayfa 220ms. Yalnızca `transform` + `opacity` (+renk); blur animasyonu, zıplama ve imleç ışığı yoktur. Sayfa geçişi: opaklık + 8px kayma; başlık/açıklama/eylem 50ms arayla girer, kartlar tek tek belirmez. Hover yalnızca imleçli cihazlarda (`hoverOnlyWhenSupported`); butonlar basınca `scale(0.97)`. Yükleme: açılış kartı, içeriğin şeklini taşıyan cam iskelet (parıltı süpürmesi), butonda dönen gösterge.
 
 ## Shapes
 
@@ -225,8 +225,8 @@ Her şey yumuşak köşelidir; boyut büyüdükçe köşe büyür. Kontrol (buto
 - **Tablet (dokunmatik + 768px üstü; `TABLET_QUERY`, genişlik tek başına yetmez çünkü yatay iPad laptop genişliğindedir):** Dar menü kalır. Panom'da "Odak | Pano | Takvim"; Odak (dikey ve yatay aynı): solda görev listesi yarı genişlik; sağda üstte Aktif sprintler tam genişlik, altında Projelerim ve Fikirlerim (katılma istekleri varsa sprintlerin üstünde): yatayda yan yana yarı yarıya, dikeyde alt alta (`landscape:grid-cols-2`). Göreve dokununca ayrıntı sağdan `Sheet` ile açılır. Yan kart satırları dar kartta da okunsun diye alt alta (ad, sonra ilerleme ya da durum). Durum değişimi büyük dokunma düğmeleriyle (`role=radio`, 48px), sürükleme gerekmez. Ekrana sığan sayfalar tablette de kaymaz.
 - **Ana ekrana ekleme (PWA):** `public/manifest.webmanifest`, simgeler `public/icons/`; tam ekran (standalone), açılış Panom.
 
-### Aurora (signature)
-Koddan üretilen dört bulanık ışık lekesi, nokta ızgarası, vinyet ve film greni. Yalnızca `transform` ile 22–36 saniyede kayar. Hareket azaltılmışsa durur.
+### Işık kümeleri (signature)
+Koddan üretilen üç bulanık ışık kümesi (kobalt, kıvılcım, camgöbeği): `--aurora-1..3`. Yalnızca `transform` ile 48–64 saniyede çok yavaş süzülür; ızgara, gren ve imleç hüzmesi yok. Hareket azaltılmışsa durur.
 
 ## Do's and Don'ts
 

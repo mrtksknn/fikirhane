@@ -80,8 +80,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ user, onLogout }) => {
                     {isActive && (
                       <motion.span
                         layoutId="rail-active"
-                        className="glass-lens absolute inset-0 rounded-xl"
-                        transition={{ type: "spring", stiffness: 450, damping: 36 }}
+                        className="glass-lens absolute inset-0 rounded-lg"
+                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                         aria-hidden="true"
                       />
                     )}
@@ -119,7 +119,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ user, onLogout }) => {
                       aria-label={requests ? `${p.title}, ${requests} bekleyen katılma isteği` : p.title}
                       aria-current={isCurrent ? "page" : undefined}
                       className={cn(
-                        "relative flex size-10 items-center justify-center rounded-xl font-display text-xs font-semibold tracking-heading transition-transform duration-200 ease-soft-out hover:-translate-y-px",
+                        "relative flex size-10 items-center justify-center rounded-xl font-display text-xs font-semibold tracking-heading",
                         isCurrent ? "glass-lens text-primary" : cn("glass-control", STAGE_TILE[p.stage])
                       )}
                     >

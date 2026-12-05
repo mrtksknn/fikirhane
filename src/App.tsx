@@ -15,11 +15,10 @@ const ProfilePage = lazy(() => import("./pages/profile/ProfilePage").then((m) =>
 const MyProfileRedirect = lazy(() => import("./pages/profile/ProfilePage").then((m) => ({ default: m.MyProfileRedirect })));
 import { useAuth } from "./context";
 import { BrandMark, ToastContainer } from "./components/ui";
-import { useGlassSpotlight } from "./hooks";
 
 export type { AppPage };
 
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as [number, number, number, number];
+const EASE_OUT_EXPO = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
 /** Sayfa kimliği → adres. Proje detayı /projects/:projectId ile açılır. */
 export const PAGE_PATHS: Record<Exclude<AppPage, "project-detail">, string> = {
@@ -56,7 +55,6 @@ export default function App() {
   const reduceMotion = useReducedMotion();
   const location = useLocation();
   const navigate = useNavigate();
-  useGlassSpotlight();
 
   const currentPage = pageFromPath(location.pathname);
   const returnTo = safeReturnPath((location.state as { from?: unknown } | null)?.from);
@@ -94,15 +92,13 @@ export default function App() {
       <div className="relative min-h-screen text-foreground flex items-center justify-center overflow-hidden">
         <AuroraBackground />
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, filter: "blur(8px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-          transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
           className="relative z-10 flex flex-col items-center gap-4 px-8 py-7 rounded-sheet glass-panel"
           role="status"
         >
           <motion.span
-            animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
             className="inline-flex"
           >
             <BrandMark className="size-12 rounded-2xl" />
@@ -129,22 +125,22 @@ export default function App() {
     return <Navigate to={returnTo} replace />;
   }
 
-  // Sayfa geçişi: eski sayfa bulanıklaşarak çekilir, yenisi netleşerek gelir
+  // Sayfa geçişi: kısa ve sakin — yalnızca opaklık + 8px yükselme, bulanıklık yok
   const routes = (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={pageKey}
         className="flex flex-1 flex-col"
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: "blur(10px)" }}
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
         // Animasyon bitince filter/transform kalkar: içerideki fixed modallar
         // sayfa sarmalayıcısına değil, ekrana göre konumlanır.
         animate={
           reduceMotion
             ? { opacity: 1 }
-            : { opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none", transform: "none" } }
+            : { opacity: 1, y: 0, transitionEnd: { transform: "none" } }
         }
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, filter: "blur(6px)" }}
-        transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
       >
         {/* Çıkış animasyonu sırasında eski sayfa eski adresle kalır */}
         <Suspense fallback={<PageFallback />}>

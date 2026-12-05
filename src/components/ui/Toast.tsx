@@ -96,10 +96,10 @@ export const ToastContainer: React.FC = () => {
             <motion.div
               key={item.id}
               layout
-              initial={{ opacity: 0, y: -24, scale: 0.92, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-              exit={{ opacity: 0, y: -16, scale: 0.94, filter: "blur(4px)" }}
-              transition={{ type: "spring", stiffness: 450, damping: 32 }}
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
               className={cn(
                 "pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-full",
                 "glass-popover", // components.css

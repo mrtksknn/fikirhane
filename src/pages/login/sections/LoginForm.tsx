@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Alert, Button, Divider, Input } from "@/components/ui";
 import { useAuth } from "@/context";
 import type { AuthUser } from "@/types";
@@ -83,7 +83,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
           isLoading={isLoading}
           loadingText="Giriş yapılıyor…"
           disabled={busy}
-          rightIcon={<ArrowRight />}
         >
           Giriş yap
         </Button>

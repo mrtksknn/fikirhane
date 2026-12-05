@@ -58,6 +58,29 @@ export const sprintService = {
     return data as ProjectSprint;
   },
 
+  /** Sahip: ad, hedef ve tarihleri güncelle (supabase_sprint_update.sql) */
+  async update(projectId: string, sprintId: string, input: NewSprintInput): Promise<ProjectSprint> {
+    const name = input.name.trim();
+    if (!name) throw new RuleError("Sprint adı boş olamaz.");
+    if (input.start_date && input.end_date && input.end_date < input.start_date) {
+      throw new RuleError("Bitiş tarihi başlangıçtan önce olamaz.");
+    }
+    const { data, error } = await table("project_sprints")
+      .update({
+        name: name.slice(0, 80),
+        goal: input.goal.trim().slice(0, 300),
+        start_date: input.start_date || null,
+        end_date: input.end_date || null,
+      } as never)
+      .eq("id", sprintId)
+      .eq("project_id", projectId)
+      .select(COLUMNS);
+    if (error) dbFail(error, { script: "supabase_sprint_update.sql" });
+    const row = (data as ProjectSprint[] | null)?.[0];
+    if (!row) throw new RuleError("Sprinti yalnızca proje sahibi güncelleyebilir.");
+    return row;
+  },
+
   async remove(projectId: string, sprintId: string): Promise<void> {
     const { error, count } = await table("project_sprints")
       .delete({ count: "exact" })

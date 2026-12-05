@@ -1,20 +1,21 @@
 /* =====================================================================
    FikirHane — Tema (tek kaynak)
    ---------------------------------------------------------------------
-   Palet: "Kobalt · Kıvılcım"
+   Yön: "Sakin Atölye". Mat kâğıt yüzeyler, tonlu nötrler, düşük doygunluk.
+   Kişilik tipografiden (Bricolage Grotesque), kobalt ışıktan ve tek
+   kıvılcımdan gelir; yüzeyler iş için geri çekilir.
 
-   60  PORSELEN / GECE MÜREKKEBİ  Zemin, cam paneller, kartlar, metin.
-                                  Light: #F4F6FB · Dark: #0A0F1E
-   30  KOBALT                     Marka: logo, aktif menü, linkler, ikonlar,
-                                  seçili durumlar, ilerleme, aurora ışığı.
-                                  Light: #2F5BEA · Dark: #8EA6FF
-   10  KIVILCIM                   Fikrin parladığı an. YALNIZCA sayfa başına
-                                  tek ana eylem (CTA) ve sayaç rozetleri.
-                                  Light: #FFB020 · Dark: #FFC145
+   Palet: "Kobalt · Kıvılcım" (60-30-10 korunur, doygunluk ~%75'e iner)
 
-   Kural: 60 düşük doygunlukta kalır; marka ışığı 30'dan gelir; ekranda
-   "parlayan" tek sıcak şey 10'dur. Durum renkleri (success / warning /
-   destructive) orana dahil değildir ve kısık tutulur.
+   60  KÂĞIT / GECE      Zemin, yüzey, metin (hafif mavi tonlu nötrler)
+                         Light: #F5F6F9 · Dark: #0E1018
+   30  KOBALT            Marka: seçili durum, link, ilerleme, odak, ambient ışık
+                         Light: #3051CF · Dark: #8FA3F5
+   10  KIVILCIM          YALNIZCA sayfa başına tek ana eylem (CTA) ve sayaç rozeti
+                         Light: #F8AB1C · Dark: #F7C250
+
+   Kural: ekranda parlayan tek sıcak şey 10'dur. Durum renkleri (success /
+   warning / destructive) orana dahil değildir ve kısık tutulur.
 
    Renkler HSL kanalı olarak tutulur; Tailwind'de `bg-primary/20` gibi
    saydamlıklar bu sayede çalışır. Bu dosya yalnızca değişken tanımlar,
@@ -29,35 +30,40 @@
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* --- Hareket ------------------------------------------------------- */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* --- Hareket (Emil Kowalski) ---------------------------------------
+     out      : giriş / çıkış                    cubic-bezier(0.23, 1, 0.32, 1)
+     in-out   : ekran içinde yer değiştirme      cubic-bezier(0.77, 0, 0.175, 1)
+     Hover / renk geçişi: `ease`. UI'da ease-in yok.                       */
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 
   /* --- ÜÇ ANA RENK --------------------------------------------------- */
-  --c-porselen: 222 45% 97%;          /* #F4F6FB  60 */
-  --c-kobalt: 226 81% 55%;            /* #2F5BEA  30 */
-  --c-kivilcim: 39 100% 56%;          /* #FFB020  10 */
+  --c-porselen: 220 22% 97%;          /* #F5F6F9  60 */
+  --c-kobalt: 226 62% 50%;            /* #3051CF  30 */
+  --c-kivilcim: 38 94% 55%;           /* #F8AB1C  10 */
 
-  /* --- 60: Porselen — zemin ve metin --------------------------------- */
+  /* --- 60: Kâğıt — zemin ve metin ------------------------------------ */
   --background: var(--c-porselen);
-  --foreground: 226 48% 11%;          /* #0E1428 */
+  --foreground: 226 38% 13%;          /* #151A2E */
   --card: 0 0% 100%;
-  --card-foreground: 226 48% 11%;
+  --card-foreground: 226 38% 13%;
   --popover: 0 0% 100%;
-  --popover-foreground: 226 48% 11%;
-  --muted: 224 32% 93%;
-  --muted-foreground: 225 18% 34%;    /* cam üzerinde ≥4.5:1 */
+  --popover-foreground: 226 38% 13%;
+  --muted: 222 20% 94%;
+  --muted-foreground: 225 14% 38%;    /* kart ve kuyu üzerinde ≥4.5:1 */
+  --well: 222 20% 94%;                /* sütun / alan zemini: kartın oturduğu kuyu */
 
   /* --- 30: Kobalt ---------------------------------------------------- */
   --primary: var(--c-kobalt);
   --primary-foreground: 0 0% 100%;
-  --primary-hover: 226 76% 47%;
-  --primary-soft: 226 92% 95%;
+  --primary-hover: 226 64% 43%;
+  --primary-soft: 226 60% 96%;
 
   /* --- 10: Kıvılcım -------------------------------------------------- */
   --accent: var(--c-kivilcim);
-  --accent-strong: 31 92% 33%;        /* açık zeminde küçük metin */
-  --accent-foreground: 226 48% 11%;   /* amber zemin + mürekkep ≈ 10:1 */
-  --accent-hover: 36 100% 51%;
+  --accent-strong: 31 85% 31%;        /* açık zeminde küçük metin */
+  --accent-foreground: 226 38% 13%;   /* amber zemin + mürekkep ≈ 9:1 */
+  --accent-hover: 37 92% 50%;
 
   /* Ana eylem (CTA) = Kıvılcım; Button "primary" bunu okur */
   --cta: var(--accent);
@@ -65,108 +71,89 @@
   --cta-hover: var(--accent-hover);
 
   /* --- Nötr koyu yüzey (nadiren) ------------------------------------- */
-  --secondary: 226 34% 18%;
-  --secondary-foreground: 222 45% 97%;
-  --secondary-hover: 226 34% 13%;
+  --secondary: 226 30% 18%;
+  --secondary-foreground: 220 22% 97%;
+  --secondary-hover: 226 30% 13%;
 
   /* --- Yardımcı / durum (kısık) -------------------------------------- */
-  --success: 160 64% 28%;
+  --success: 160 62% 27%;
   --success-foreground: 0 0% 100%;
-  --warning: 24 84% 38%;              /* kıvılcımdan ayrı: yanık turuncu */
+  --warning: 24 80% 37%;              /* kıvılcımdan ayrı: yanık turuncu */
   --warning-foreground: 0 0% 100%;
-  --destructive: 352 70% 47%;
+  --destructive: 352 66% 46%;
   --destructive-foreground: 0 0% 100%;
 
   /* --- Çerçeve & odak ------------------------------------------------ */
-  --border: 224 28% 87%;
-  --input: 224 28% 87%;
-  --ring: 226 81% 55%;
+  --border: 224 18% 90%;
+  --input: 224 18% 88%;
+  --ring: 226 62% 50%;
 
   /* --- Yüzey ölçeği -------------------------------------------------- */
-  --surface-50: 222 45% 99%;
-  --surface-100: 222 38% 95%;
-  --surface-200: 224 30% 90%;
-  --surface-300: 224 24% 82%;
-  --surface-800: 226 34% 18%;
-  --surface-900: 226 48% 11%;
+  --surface-50: 220 22% 99%;
+  --surface-100: 222 20% 95%;
+  --surface-200: 224 18% 90%;
+  --surface-300: 224 14% 82%;
+  --surface-800: 226 30% 18%;
+  --surface-900: 226 38% 13%;
 
-  /* --- Şekil ölçeği (rounded-*) ------------------------------------- */
-  --radius: 0.875rem;                 /* 14px  kontrol: buton, alan  → rounded-lg */
-  --radius-tile: 1.125rem;            /* 18px  küçük kart, liste öğesi → rounded-tile */
-  --radius-card: 1.25rem;             /* 20px  kart, açılır menü       → rounded-card */
-  --radius-panel: 1.5rem;             /* 24px  cam panel, header       → rounded-panel */
-  --radius-sheet: 1.75rem;            /* 28px  modal, büyük yüzey      → rounded-sheet */
+  /* --- Şekil ölçeği (rounded-*) -------------------------------------
+     Sakin yüzeyde köşe küçülür; büyüdükçe artar ama "şişman" durmaz. */
+  --radius: 0.625rem;                 /* 10px  kontrol: buton, alan  → rounded-lg */
+  --radius-tile: 0.75rem;             /* 12px  küçük kart, liste öğesi → rounded-tile */
+  --radius-card: 0.875rem;            /* 14px  kart, açılır menü       → rounded-card */
+  --radius-panel: 1rem;               /* 16px  panel, header           → rounded-panel */
+  --radius-sheet: 1.25rem;            /* 20px  modal, büyük yüzey      → rounded-sheet */
 
   /* --- Katman sırası (z-*) ------------------------------------------- */
   --z-nav: 40;
   --z-overlay: 90;
   --z-toast: 100;
 
-  /* --- Cam: buzlu porselen, aurora ışığını içine alır ----------------- */
+  /* --- Yüzey: sıvı cam. Saydam + bulanık + ince iç ışık kenarı --------- */
   --glass-blur: 22px;
-  --glass-saturate: 165%;
-  --glass-surface: linear-gradient(
-    155deg,
-    hsl(0 0% 100% / 0.66) 0%,
-    hsl(222 60% 99% / 0.48) 55%,
-    hsl(222 60% 98% / 0.4) 100%
-  );
-  --glass-border: hsl(0 0% 100% / 0.62);
-  --glass-border-top: hsl(0 0% 100% / 0.95);
-  --glass-highlight: hsl(0 0% 100% / 0.85);
+  --glass-saturate: 170%;
+  --glass-surface: hsl(0 0% 100% / 0.55);
+  --glass-border: hsl(0 0% 100% / 0.7);
+  --glass-rim: inset 0 1px 0 0 hsl(0 0% 100% / 0.9), inset 0 -1px 0 0 hsl(226 40% 30% / 0.05);
+  --glass-sheen: linear-gradient(160deg, hsl(0 0% 100% / 0.55) 0%, hsl(0 0% 100% / 0) 42%);
   --glass-shadow:
-    0 1px 2px 0 hsl(226 48% 20% / 0.05),
-    0 14px 36px -16px hsl(226 60% 30% / 0.22);
+    var(--glass-rim),
+    0 0 0 1px hsl(226 40% 30% / 0.06),
+    0 8px 24px -12px hsl(226 50% 30% / 0.18);
 
-  --glass-popover: hsl(222 60% 99% / 0.86);
+  --glass-popover: hsl(0 0% 100% / 0.78);
   --glass-shadow-lg:
-    0 2px 6px -1px hsl(226 48% 20% / 0.08),
-    0 28px 56px -20px hsl(226 60% 30% / 0.34);
+    var(--glass-rim),
+    0 0 0 1px hsl(226 40% 30% / 0.07),
+    0 24px 56px -16px hsl(226 50% 25% / 0.3);
 
-  --glass-field: hsl(0 0% 100% / 0.62);
-  --glass-field-hover: hsl(0 0% 100% / 0.8);
-  --glass-field-focus: hsl(0 0% 100% / 0.94);
-  --glass-field-border: hsl(226 48% 11% / 0.12);
-  --glass-field-border-hover: hsl(226 48% 11% / 0.22);
-  --glass-field-highlight: hsl(0 0% 100% / 0.7);
+  --glass-field: hsl(0 0% 100% / 0.6);
+  --glass-field-hover: hsl(0 0% 100% / 0.78);
+  --glass-field-focus: hsl(0 0% 100% / 0.92);
+  --glass-field-border: hsl(226 38% 13% / 0.12);
+  --glass-field-border-hover: hsl(226 38% 13% / 0.22);
 
-  --glass-hairline: hsl(226 48% 11% / 0.08);
+  --glass-hairline: hsl(226 38% 13% / 0.08);
 
-  /* Liquid glass: kenar parlaması (rim), kavis ışığı (sheen), iç derinlik ve renkli kırılma (caustic) */
-  --glass-sheen: hsl(0 0% 100% / 0.62);
-  --glass-rim-bright: hsl(0 0% 100% / 0.98);
-  --glass-rim-dim: hsl(0 0% 100% / 0.3);
-  --glass-depth: hsl(226 70% 40% / 0.12);
-  --glass-caustic: hsl(195 100% 82% / 0.4);
-  --glass-liquid-saturate: 190%;
-  --glass-solid: hsl(var(--card) / 0.97);
+  --float-surface: hsl(0 0% 100% / 0.66);
+  --float-border: hsl(0 0% 100% / 0.75);
 
-  /* İmleci takip eden ışık (cam paneller) */
-  --spotlight: hsl(226 100% 70% / 0.13);
-  --spotlight-edge: hsl(226 90% 60% / 0.55);
+  --glass-solid: hsl(var(--card) / 0.98);
 
-  /* --- Aurora arka plan (AuroraBackground.tsx) ----------------------- */
-  --aurora-base: linear-gradient(180deg, hsl(222 50% 97%) 0%, hsl(220 45% 95%) 100%);
-  --aurora-1: hsl(226 92% 62% / 0.62);   /* kobalt */
-  --aurora-2: hsl(192 80% 58% / 0.55);   /* buz camgöbeği */
-  --aurora-3: hsl(40 100% 60% / 0.46);   /* kıvılcım parıltısı */
-  --aurora-4: hsl(214 92% 72% / 0.58);   /* gök */
-  --aurora-grain-opacity: 0.05;
-  --aurora-grid: hsl(226 48% 11% / 0.045);
-  --aurora-vignette: radial-gradient(
-    120% 90% at 50% 0%,
-    transparent 55%,
-    hsl(222 45% 97% / 0.45) 100%
-  );
+  /* --- Zemin: cama renk veren yumuşak ışık kümeleri ---------------------- */
+  --aurora-base: linear-gradient(180deg, hsl(222 40% 95%) 0%, hsl(226 36% 92%) 100%);
+  --aurora-1: hsl(226 85% 66% / 0.38);   /* kobalt */
+  --aurora-2: hsl(38 95% 64% / 0.3);     /* kıvılcım */
+  --aurora-3: hsl(190 80% 62% / 0.26);   /* camgöbeği */
 
   /* Cam dışındaki metin için perde (giriş sayfası) */
-  --backdrop-scrim-alpha: 0.32;
+  --backdrop-scrim-alpha: 0;
 
   /* Modal arkası */
-  --overlay: hsl(226 50% 10% / 0.38);
+  --overlay: hsl(226 40% 10% / 0.34);
 
   /* İskelet (skeleton) */
-  --skeleton-base: hsl(226 48% 11% / 0.07);
+  --skeleton-base: hsl(226 38% 13% / 0.06);
   --skeleton-shine: hsl(0 0% 100% / 0.6);
 }
 
@@ -174,108 +161,90 @@
   color-scheme: dark;
 
   /* --- ÜÇ ANA RENK --------------------------------------------------- */
-  --c-porselen: 225 50% 8%;           /* #0A0F1E  60  gece mürekkebi */
-  --c-kobalt: 227 100% 78%;           /* #8EA6FF  30 */
-  --c-kivilcim: 40 100% 64%;          /* #FFC145  10 */
+  --c-porselen: 226 28% 8%;           /* #0E1018  60  gece mürekkebi */
+  --c-kobalt: 227 82% 76%;            /* #8FA3F5  30 */
+  --c-kivilcim: 40 92% 62%;           /* #F7C250  10 */
 
   --background: var(--c-porselen);
-  --foreground: 225 45% 94%;          /* #E8ECF7 */
-  --card: 225 42% 11%;
-  --card-foreground: 225 45% 94%;
-  --popover: 225 42% 11%;
-  --popover-foreground: 225 45% 94%;
-  --muted: 225 34% 14%;
-  --muted-foreground: 224 20% 71%;
+  --foreground: 225 30% 93%;          /* #E6E9F2 */
+  --card: 226 22% 13%;
+  --card-foreground: 225 30% 93%;
+  --popover: 226 24% 14%;
+  --popover-foreground: 225 30% 93%;
+  --muted: 226 20% 16%;
+  --muted-foreground: 225 14% 67%;
+  --well: 226 24% 10.5%;
 
   --primary: var(--c-kobalt);
-  --primary-foreground: 225 50% 9%;
-  --primary-hover: 227 100% 85%;
-  --primary-soft: 226 48% 18%;
+  --primary-foreground: 226 40% 10%;
+  --primary-hover: 227 85% 83%;
+  --primary-soft: 227 36% 19%;
 
   --accent: var(--c-kivilcim);
-  --accent-strong: 40 100% 70%;
-  --accent-foreground: 225 50% 8%;
-  --accent-hover: 42 100% 70%;
+  --accent-strong: 40 92% 70%;
+  --accent-foreground: 226 40% 10%;
+  --accent-hover: 41 92% 68%;
 
-  --secondary: 225 32% 18%;
-  --secondary-foreground: 225 45% 94%;
-  --secondary-hover: 225 32% 23%;
+  --secondary: 226 22% 19%;
+  --secondary-foreground: 225 30% 93%;
+  --secondary-hover: 226 22% 24%;
 
-  --success: 156 52% 62%;
-  --success-foreground: 225 50% 8%;
-  --warning: 26 92% 66%;
-  --warning-foreground: 225 50% 8%;
-  --destructive: 352 84% 72%;
-  --destructive-foreground: 225 50% 8%;
+  --success: 156 46% 62%;
+  --success-foreground: 226 40% 10%;
+  --warning: 26 82% 66%;
+  --warning-foreground: 226 40% 10%;
+  --destructive: 352 78% 72%;
+  --destructive-foreground: 226 40% 10%;
 
-  --border: 225 30% 19%;
-  --input: 225 30% 19%;
-  --ring: 227 100% 78%;
+  --border: 226 16% 20%;
+  --input: 226 16% 22%;
+  --ring: 227 82% 76%;
 
-  --surface-50: 225 42% 11%;
-  --surface-100: 225 36% 14%;
-  --surface-200: 225 30% 19%;
-  --surface-300: 225 26% 26%;
-  --surface-800: 224 20% 71%;
-  --surface-900: 225 45% 94%;
+  --surface-50: 226 22% 13%;
+  --surface-100: 226 22% 16%;
+  --surface-200: 226 16% 20%;
+  --surface-300: 226 14% 27%;
+  --surface-800: 225 14% 67%;
+  --surface-900: 225 30% 93%;
 
-  --glass-saturate: 150%;
-  --glass-surface: linear-gradient(
-    155deg,
-    hsl(226 45% 18% / 0.62) 0%,
-    hsl(225 46% 12% / 0.52) 55%,
-    hsl(225 48% 10% / 0.48) 100%
-  );
-  --glass-border: hsl(226 80% 88% / 0.09);
-  --glass-border-top: hsl(226 80% 92% / 0.2);
-  --glass-highlight: hsl(226 80% 92% / 0.12);
+  --glass-saturate: 160%;
+  --glass-surface: hsl(226 30% 18% / 0.5);
+  --glass-border: hsl(226 60% 90% / 0.14);
+  --glass-rim: inset 0 1px 0 0 hsl(0 0% 100% / 0.14), inset 0 -1px 0 0 hsl(0 0% 0% / 0.2);
+  --glass-sheen: linear-gradient(160deg, hsl(0 0% 100% / 0.1) 0%, hsl(0 0% 100% / 0) 42%);
   --glass-shadow:
-    0 1px 2px 0 hsl(228 60% 3% / 0.4),
-    0 18px 44px -16px hsl(228 60% 3% / 0.7);
+    var(--glass-rim),
+    0 0 0 1px hsl(226 60% 90% / 0.05),
+    0 10px 30px -12px hsl(228 60% 2% / 0.6);
 
-  --glass-popover: hsl(225 44% 11% / 0.9);
+  --glass-popover: hsl(226 30% 16% / 0.8);
   --glass-shadow-lg:
-    0 2px 6px -1px hsl(228 60% 3% / 0.5),
-    0 30px 60px -18px hsl(228 60% 3% / 0.8);
+    var(--glass-rim),
+    0 0 0 1px hsl(226 60% 90% / 0.08),
+    0 28px 60px -16px hsl(228 60% 2% / 0.8);
 
-  --glass-field: hsl(226 80% 90% / 0.05);
-  --glass-field-hover: hsl(226 80% 90% / 0.08);
-  --glass-field-focus: hsl(226 80% 90% / 0.1);
-  --glass-field-border: hsl(226 80% 90% / 0.12);
-  --glass-field-border-hover: hsl(226 80% 90% / 0.22);
-  --glass-field-highlight: hsl(226 80% 92% / 0.06);
+  --glass-field: hsl(226 30% 20% / 0.45);
+  --glass-field-hover: hsl(226 30% 22% / 0.6);
+  --glass-field-focus: hsl(226 30% 22% / 0.75);
+  --glass-field-border: hsl(226 40% 90% / 0.14);
+  --glass-field-border-hover: hsl(226 40% 90% / 0.26);
 
-  --glass-hairline: hsl(226 80% 90% / 0.08);
+  --glass-hairline: hsl(226 40% 90% / 0.08);
 
-  --glass-sheen: hsl(226 90% 90% / 0.1);
-  --glass-rim-bright: hsl(226 90% 92% / 0.34);
-  --glass-rim-dim: hsl(226 80% 88% / 0.06);
-  --glass-depth: hsl(228 60% 3% / 0.4);
-  --glass-caustic: hsl(195 100% 70% / 0.12);
-  --glass-liquid-saturate: 175%;
+  --float-surface: hsl(226 30% 14% / 0.62);
+  --float-border: hsl(226 60% 90% / 0.14);
+
   --glass-solid: hsl(var(--card) / 0.98);
 
-  --spotlight: hsl(227 100% 75% / 0.09);
-  --spotlight-edge: hsl(227 100% 80% / 0.5);
+  --aurora-base: linear-gradient(180deg, hsl(228 36% 8%) 0%, hsl(230 40% 5.5%) 100%);
+  --aurora-1: hsl(226 85% 55% / 0.42);
+  --aurora-2: hsl(36 90% 52% / 0.16);
+  --aurora-3: hsl(190 80% 48% / 0.22);
 
-  /* Aurora: gece göğü — kobalt ve camgöbeği derinde, kıvılcım uzak bir ışık */
-  --aurora-base: linear-gradient(180deg, hsl(226 52% 9%) 0%, hsl(225 50% 6%) 100%);
-  --aurora-1: hsl(226 88% 52% / 0.42);
-  --aurora-2: hsl(192 86% 44% / 0.26);
-  --aurora-3: hsl(36 100% 52% / 0.16);
-  --aurora-4: hsl(234 72% 38% / 0.55);
-  --aurora-grain-opacity: 0.07;
-  --aurora-grid: hsl(226 80% 90% / 0.035);
-  --aurora-vignette: radial-gradient(
-    120% 90% at 50% 0%,
-    transparent 50%,
-    hsl(225 50% 5% / 0.75) 100%
-  );
+  --backdrop-scrim-alpha: 0;
 
-  --backdrop-scrim-alpha: 0.3;
+  --overlay: hsl(228 50% 3% / 0.62);
 
-  --overlay: hsl(228 60% 3% / 0.66);
-
-  --skeleton-base: hsl(226 80% 90% / 0.06);
-  --skeleton-shine: hsl(226 80% 90% / 0.07);
+  --skeleton-base: hsl(226 40% 90% / 0.06);
+  --skeleton-shine: hsl(226 40% 90% / 0.07);
 }

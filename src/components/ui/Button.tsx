@@ -10,7 +10,7 @@ import type { ComponentSize, ComponentVariant } from "@/types";
  * VARYANT (60-30-10 ile eşleşir)
  *   primary      10 · Kıvılcım — sayfa/panel başına TEK ana eylem
  *   secondary    30 · Kobalt  — ikincil eylem ("Filtreleri temizle", "Kayıt ol")
- *   outline      60 · Porselen cam — nötr eylem (OAuth, "Tekrar dene")
+ *   outline      60 · Porselen — nötr eylem (OAuth, "Tekrar dene")
  *   ghost        60 · zeminsiz — araç çubuğu, menü, ikon butonları
  *   destructive  durum       — geri alınamaz eylemler
  *   link         metin içi eylem
@@ -41,13 +41,13 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children">
 }
 
 const variantStyles: Record<ComponentVariant, string> = {
-  // 10 · Kıvılcım: gradyan, iç ışık, üzerinden geçen parıltı (components.css → .btn-spark)
+  // 10 · Kıvılcım: düz amber, tek ana eylem (components.css → .btn-spark)
   primary:
     "btn-spark bg-cta text-cta-foreground font-semibold",
   secondary:
-    "bg-primary-soft text-primary border border-primary/20 hover:bg-primary/15 hover:border-primary/35 hover:-translate-y-px",
+    "bg-primary-soft text-primary border border-primary/20 hover:bg-primary/15 hover:border-primary/35",
   outline:
-    "glass-control text-foreground hover:-translate-y-px",
+    "glass-control text-foreground",
   ghost:
     "bg-transparent text-muted-foreground hover:text-foreground hover:bg-foreground/5",
   destructive:
@@ -58,9 +58,9 @@ const variantStyles: Record<ComponentVariant, string> = {
 
 const sizeStyles: Record<ComponentSize, string> = {
   sm: "h-8 px-3 gap-1.5 rounded-lg text-meta [&_svg]:size-3.5",
-  md: "h-10 px-4 gap-2 rounded-xl text-sm [&_svg]:size-4",
-  lg: "h-11 px-5 gap-2 rounded-xl text-body [&_svg]:size-4.5",
-  icon: "h-10 w-10 rounded-xl [&_svg]:size-4.5",
+  md: "h-10 px-4 gap-2 rounded-lg text-sm [&_svg]:size-4",
+  lg: "h-11 px-5 gap-2 rounded-lg text-body [&_svg]:size-4.5",
+  icon: "h-10 w-10 rounded-lg [&_svg]:size-4.5",
   "icon-sm": "h-8 w-8 rounded-lg [&_svg]:size-4",
 };
 
@@ -92,12 +92,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={isInteractionDisabled}
         aria-busy={isLoading || undefined}
-        whileTap={isInteractionDisabled ? undefined : { scale: 0.96 }}
-        transition={{ type: "spring", stiffness: 600, damping: 30 }}
+        whileTap={isInteractionDisabled ? undefined : { scale: 0.97 }}
+        transition={{ duration: 0.12, ease: [0.23, 1, 0.32, 1] }}
         className={cn(
           "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none cursor-pointer",
           "font-medium leading-none [&_svg]:shrink-0",
-          "transition-control duration-200 ease-soft-out",
+          "transition-control duration-150 ease-soft-out",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
           variantStyles[variant],

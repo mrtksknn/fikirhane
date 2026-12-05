@@ -12,6 +12,7 @@ import {
   ActiveSprints,
   DashboardCalendar,
   FilterChips,
+  DashStack,
   MyIdeasCard,
   MyProjectsCard,
   MyTaskBoard,
@@ -151,9 +152,11 @@ export const DashboardPage: React.FC = () => {
   const dashboardCards = (
     <>
       <PendingRequests projects={projects} />
-      <ActiveSprints sprints={sprints} isLoading={sprintsLoading} setupMissing={sprintsMissing} />
-      <MyProjectsCard projects={projects} isLoading={projectsLoading} myOpen={myOpenByProject} />
-      <MyIdeasCard ideas={ideas} isLoading={ideasLoading} />
+      <DashStack>
+        <ActiveSprints sprints={sprints} isLoading={sprintsLoading} setupMissing={sprintsMissing} />
+        <MyProjectsCard projects={projects} isLoading={projectsLoading} myOpen={myOpenByProject} />
+        <MyIdeasCard ideas={ideas} isLoading={ideasLoading} />
+      </DashStack>
     </>
   );
   const tabletFocus = isTablet && view === "focus";
@@ -179,36 +182,37 @@ export const DashboardPage: React.FC = () => {
       <PageHeader
         title={firstName ? `Merhaba, ${firstName}` : "Panom"}
         description={loading || projectsLoading ? "Panon hazırlanıyor…" : summary(counts, pending)}
-        action={
-          <SegmentedControl<View>
-            label="Görünüm"
-            value={view}
-            onChange={setView}
-            options={
-              isPhone
-                ? [
-                    { value: "today", label: "Bugün" },
-                    { value: "list", label: "Görevler" },
-                    { value: "calendar", label: "Takvim" },
-                  ]
-                : isTablet
-                ? [
-                    { value: "focus", label: "Odak" },
-                    { value: "board", label: "Pano" },
-                    { value: "calendar", label: "Takvim" },
-                  ]
-                : [
-                    { value: "board", label: "Pano" },
-                    { value: "list", label: "Liste" },
-                    { value: "calendar", label: "Takvim" },
-                  ]
-            }
-          />
-        }
         className="mb-4"
       />
 
-      <FilterChips counts={counts} active={filter} onChange={applyFilter} isLoading={loading} />
+      {/* Süzgeç çipleri ve görünüm seçici aynı satırda (dar ekranda alt alta) */}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <FilterChips counts={counts} active={filter} onChange={applyFilter} isLoading={loading} />
+        <SegmentedControl<View>
+          label="Görünüm"
+          value={view}
+          onChange={setView}
+          options={
+            isPhone
+              ? [
+                  { value: "today", label: "Bugün" },
+                  { value: "list", label: "Görevler" },
+                  { value: "calendar", label: "Takvim" },
+                ]
+              : isTablet
+              ? [
+                  { value: "focus", label: "Odak" },
+                  { value: "board", label: "Pano" },
+                  { value: "calendar", label: "Takvim" },
+                ]
+              : [
+                  { value: "board", label: "Pano" },
+                  { value: "list", label: "Liste" },
+                  { value: "calendar", label: "Takvim" },
+                ]
+          }
+        />
+      </div>
 
       {isPhone ? (
         /* Telefon: Bugün = sıradaki 5 görev, yana kayan sprintler, istekler, projeler, fikirler.

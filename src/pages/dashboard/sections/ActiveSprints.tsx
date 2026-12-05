@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { daysUntil, formatRange, todayLocalISO } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { ActiveSprint } from "@/types";
-import { DashCard, Meter, SideLoading, rowClass } from "./SideSections";
+import { AllLink, DashCard, Meter, SIDE_LIMIT, SideLoading, rowClass } from "./SideSections";
 
 export interface ActiveSprintsProps {
   sprints: ActiveSprint[];
@@ -74,7 +74,11 @@ export const ActiveSprints: React.FC<ActiveSprintsProps> = ({ sprints, isLoading
   rail && !isLoading && !setupMissing && sprints.length > 0 ? (
     <SprintRail sprints={sprints} />
   ) : (
-    <DashCard id="dash-sprints" title="Aktif sprintler">
+    <DashCard
+      id="dash-sprints"
+      title="Aktif sprintler"
+      action={sprints.length > SIDE_LIMIT && <AllLink to="/projects" label="Tüm projelerimdeki sprintler" />}
+    >
       {isLoading ? (
         <SideLoading />
       ) : setupMissing ? (
@@ -83,7 +87,7 @@ export const ActiveSprints: React.FC<ActiveSprintsProps> = ({ sprints, isLoading
         <p className="py-1 text-sm text-muted-foreground">Şu an süren bir sprint yok. Projenin Görevler sekmesinden sprint açabilirsin.</p>
       ) : (
         <ul className="space-y-1">
-          {sprints.map((s) => (
+          {sprints.slice(0, SIDE_LIMIT).map((s) => (
             <li key={s.id}>
               <Link to={`/projects/${s.project_id}?tab=tasks`} title={formatRange(s.start_date, s.end_date)} className={rowClass}>
                 <SprintBody sprint={s} />

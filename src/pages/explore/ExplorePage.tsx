@@ -206,14 +206,15 @@ export const ExplorePage: React.FC = () => {
         />
       ) : (
         <div className="space-y-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Süzgeç çubuğu: tek cam şerit, kayarken üstte kalır */}
+          <div className="glass-panel z-20 flex lg:sticky lg:top-3 flex-col gap-3 rounded-panel p-2.5 lg:flex-row lg:items-center lg:justify-between">
             <SegmentedControl<StageFilter>
               label="Aşamaya göre"
               value={stage}
               onChange={(s) => update({ stage: s })}
               options={stageOptions}
             />
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2">
               <DropdownSelect
                 options={SORTS}
                 value={sort}
@@ -227,7 +228,7 @@ export const ExplorePage: React.FC = () => {
                 placeholder="Proje, etiket ya da kişi ara"
                 aria-label="Projelerde ara"
                 size="md"
-                className="sm:w-72"
+                className="min-w-0 flex-1 sm:w-72 sm:flex-none"
               />
             </div>
           </div>
@@ -247,7 +248,14 @@ export const ExplorePage: React.FC = () => {
           ) : (
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Herkese açık projeler">
               {projects.map((p, i) => (
-                <ExploreCard key={p.id} project={p} index={i} liking={liking === p.id} onToggleLike={toggleLike} />
+                <ExploreCard
+                  key={p.id}
+                  project={p}
+                  index={i}
+                  liking={liking === p.id}
+                  onToggleLike={toggleLike}
+                  featured={sort === "liked" && stage === "all" && !query && i === 0}
+                />
               ))}
             </ul>
           )}

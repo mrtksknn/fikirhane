@@ -13,23 +13,28 @@ export interface ExploreCardProps {
   index: number;
   liking: boolean;
   onToggleLike: (project: PublicProject) => void;
+  /** Öne çıkan: geniş ekranda iki sütun kaplar, daha büyük başlık ve uzun açıklama */
+  featured?: boolean;
 }
 
 /**
  * Keşfet kartı. Kartın tamamı proje sayfasına gider (katılma isteği orada);
  * beğeni ve sahip bağlantısı kartın üstünde ayrı, kendi odak alanlarıyla.
  */
-export const ExploreCard: React.FC<ExploreCardProps> = ({ project: p, index, liking, onToggleLike }) => {
+export const ExploreCard: React.FC<ExploreCardProps> = ({ project: p, index, liking, onToggleLike, featured = false }) => {
   const percent = p.task_total > 0 ? Math.round((p.task_done / p.task_total) * 100) : null;
   return (
     <motion.li
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: Math.min(index, 9) * 0.035, ease: [0.16, 1, 0.3, 1] }}
-      className="glass-panel group relative flex flex-col rounded-card p-5 transition-shadow duration-300 hover:shadow-glass-lg"
+      transition={{ duration: 0.28, delay: Math.min(index, 8) * 0.04, ease: [0.23, 1, 0.32, 1] }}
+      className={cn(
+        "glass-panel group relative flex flex-col rounded-card p-5 transition-shadow duration-200 hover:shadow-glass-lg",
+        featured && "sm:col-span-2 sm:p-6"
+      )}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 font-display text-base font-semibold tracking-heading text-foreground">
+        <h3 className={cn("min-w-0 font-display font-semibold tracking-heading text-foreground", featured ? "text-xl" : "text-base")}>
           {/* Kartı tıklanabilir yapan bağlantı (::after tüm kartı kaplar) */}
           <Link
             to={`/projects/${p.id}`}
@@ -41,7 +46,7 @@ export const ExploreCard: React.FC<ExploreCardProps> = ({ project: p, index, lik
         <StageBadge stage={p.stage} />
       </div>
 
-      {p.description && <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.description}</p>}
+      {p.description && <p className={cn("mt-2 text-sm text-muted-foreground", featured ? "line-clamp-4 max-w-measure" : "line-clamp-3")}>{p.description}</p>}
 
       {p.tags.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Etiketler">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ArrowRight, AtSign, Check, Loader2, Mail, MailCheck, User } from "lucide-react";
+import { AtSign, Check, Loader2, Mail, MailCheck, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { Alert, Button, Divider, Input } from "@/components/ui";
 import { useAuth } from "@/context";
@@ -123,7 +123,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, onGoToLog
       <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
         className="space-y-4 py-2 text-center"
         role="status"
       >
@@ -239,7 +239,6 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, onGoToLog
           isLoading={isLoading}
           loadingText="Hesap oluşturuluyor…"
           disabled={busy}
-          rightIcon={<ArrowRight />}
         >
           Hesap oluştur
         </Button>

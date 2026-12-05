@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // hover: yalnızca gerçek imleçli cihazlarda (dokunmatikte yapışmaz)
+  future: { hoverOnlyWhenSupported: true },
   darkMode: ["class"],
   content: [
     "./index.html",
@@ -69,6 +71,7 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        well: "hsl(var(--well))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -132,13 +135,13 @@ const config: Config = {
         },
       },
       borderRadius: {
-        sm: "calc(var(--radius) - 4px)", // 10px
-        md: "calc(var(--radius) - 2px)", // 12px
-        lg: "var(--radius)", //            14px  kontrol
-        tile: "var(--radius-tile)", //     18px
-        card: "var(--radius-card)", //     20px
-        panel: "var(--radius-panel)", //   24px
-        sheet: "var(--radius-sheet)", //   28px
+        sm: "calc(var(--radius) - 4px)", // 6px
+        md: "calc(var(--radius) - 2px)", // 8px
+        lg: "var(--radius)", //            10px  kontrol
+        tile: "var(--radius-tile)", //     12px
+        card: "var(--radius-card)", //     14px
+        panel: "var(--radius-panel)", //   16px
+        sheet: "var(--radius-sheet)", //   20px
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

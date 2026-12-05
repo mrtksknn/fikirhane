@@ -99,7 +99,7 @@ const segmentsForWeek = (week: string[], spans: CalendarSpan[]): SpanSegment[] =
 
 /**
  * Aylık görev takvimi. Masaüstünde ay ızgarası (sprint şeritleri + gün başına en çok 3 görev,
- * fazlası gün listesinde); mobilde gün gün ajanda. Göreve dokununca `onOpen`.
+ * fazlası gün listesinde); mobilde küçük ay ızgarası + seçili günün listesi. Göreve dokununca `onOpen`.
  */
 export const TaskCalendar: React.FC<TaskCalendarProps> = ({
   month,
@@ -129,6 +129,7 @@ export const TaskCalendar: React.FC<TaskCalendarProps> = ({
 
   const go = (delta: number) => {
     setSelected(null);
+    setPicked(null);
     onMonthChange(addMonthsISO(month, delta));
   };
   const isThisMonth = monthStartISO(today) === month;
@@ -136,6 +137,25 @@ export const TaskCalendar: React.FC<TaskCalendarProps> = ({
   const monthDays = weeks.flat().filter((d) => d.slice(0, 7) === monthKey);
   const agendaDays = monthDays.filter((d) => byDay.get(d)?.length);
   const monthSpans = spans.filter((s) => s.start <= monthDays[monthDays.length - 1] && s.end >= monthDays[0]);
+
+  // Mobil: seçili gün (varsayılan bugün → ilk görevli gün → ayın ilk günü)
+  const [picked, setPicked] = useState<string | null>(null);
+  const mobileDay =
+    picked && picked.slice(0, 7) === monthKey
+      ? picked
+      : monthDays.includes(today)
+        ? today
+        : (agendaDays[0] ?? monthDays[0]);
+  const touchX = React.useRef<number | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1);
+  };
 
   const toggleDay = (day: string) => setSelected((cur) => (cur === day ? null : day));
 
@@ -149,6 +169,7 @@ export const TaskCalendar: React.FC<TaskCalendarProps> = ({
         {!isThisMonth && (
           <Button variant="outline" size="sm" onClick={() => {
               setSelected(null);
+              setPicked(null);
               onMonthChange(monthStartISO(today));
             }}>
             Bugün
@@ -296,14 +317,66 @@ export const TaskCalendar: React.FC<TaskCalendarProps> = ({
             </div>
           )}
 
-          {/* Mobil: ajanda */}
-          <div className="space-y-4 md:hidden">
+          {/* Mobil: küçük ay ızgarası (nokta = görev) + seçili günün listesi */}
+          <div className="space-y-3 md:hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            <div className="glass-panel rounded-tile p-2">
+              <div className="grid grid-cols-7 pb-1" aria-hidden="true">
+                {WEEKDAY_SHORT.map((d) => (
+                  <span key={d} className="text-center text-micro font-semibold text-muted-foreground">
+                    {d.slice(0, 2)}
+                  </span>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-y-0.5">
+                {weeks.flat().map((day) => {
+                  const list = byDay.get(day) ?? [];
+                  const outside = day.slice(0, 7) !== monthKey;
+                  const inSprint = spans.some((s) => s.start <= day && s.end >= day);
+                  const open = list.filter((i) => !i.done).length;
+                  const isSel = day === mobileDay;
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() => setPicked(day)}
+                      aria-pressed={isSel}
+                      aria-label={`${formatLongDay(day)}${list.length ? `, ${list.length} görev` : ""}`}
+                      className={cn(
+                        "flex h-11 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors duration-150",
+                        inSprint && !isSel && "bg-primary/10",
+                        isSel && "bg-primary text-primary-foreground",
+                        outside && !isSel && "opacity-40"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "text-sm font-semibold tabular-nums",
+                          !isSel && day === today && "text-primary underline decoration-2 underline-offset-4"
+                        )}
+                      >
+                        {Number(day.slice(8))}
+                      </span>
+                      <span className="flex h-1.5 items-center gap-0.5" aria-hidden="true">
+                        {list.slice(0, 3).map((it) => (
+                          <span
+                            key={it.id}
+                            className={cn("size-1.5 rounded-full", isSel ? "bg-primary-foreground" : it.done ? "bg-success" : PRIORITY_DOT[it.priority])}
+                          />
+                        ))}
+                        {open > 3 && <span className={cn("text-micro leading-none", isSel ? "text-primary-foreground" : "text-muted-foreground")}>+</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {monthSpans.length > 0 && (
-              <ul className="flex flex-wrap gap-1.5" aria-label="Bu ayın sprintleri">
+              <ul className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Bu ayın sprintleri">
                 {monthSpans.map((s) => (
                   <li
                     key={s.id}
-                    className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary-soft px-2.5 py-1 text-caption font-semibold text-primary"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/20 bg-primary-soft px-2.5 py-1 text-caption font-semibold text-primary"
                   >
                     <Flag className="size-3" aria-hidden="true" />
                     {s.label}
@@ -312,23 +385,18 @@ export const TaskCalendar: React.FC<TaskCalendarProps> = ({
                 ))}
               </ul>
             )}
-            {agendaDays.length === 0 ? (
-              <EmptyMonth />
-            ) : (
-              agendaDays.map((day) => (
-                <section key={day} aria-label={formatLongDay(day)}>
-                  <h4 className={cn("mb-1 text-caption font-semibold", day === today ? "text-primary" : "text-muted-foreground")}>
-                    {day === today ? `Bugün · ${formatLongDay(day)}` : formatLongDay(day)}
-                  </h4>
-                  <DayList items={byDay.get(day) ?? []} onOpen={onOpen} />
-                </section>
-              ))
-            )}
+
+            <section aria-label={formatLongDay(mobileDay)} className="glass-panel rounded-tile p-3">
+              <h4 className={cn("mb-1 text-sm font-semibold", mobileDay === today ? "text-primary" : "text-foreground")}>
+                {mobileDay === today ? `Bugün · ${formatLongDay(mobileDay)}` : formatLongDay(mobileDay)}
+              </h4>
+              <DayList items={byDay.get(mobileDay) ?? []} spans={spans.filter((s) => s.start <= mobileDay && s.end >= mobileDay)} onOpen={onOpen} />
+            </section>
           </div>
 
-          {/* Masaüstü: ayda hiç görev yoksa */}
+          {/* Ayda hiç görev yoksa */}
           {agendaDays.length === 0 && (
-            <div className="hidden md:block">
+            <div>
               <EmptyMonth />
             </div>
           )}

@@ -70,7 +70,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       className={cn(
         "group relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full",
         "glass-control p-1",
-        "transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2",
+        "transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2",
         "select-none",
         className
       )}

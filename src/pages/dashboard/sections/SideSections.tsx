@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Sheet, Skeleton } from "@/components/ui";
@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { IDEA_STATUS_LABELS, type MyIdea, type MyProject, type ProjectIdeaStatus } from "@/types";
 
 /** Yan kartlarda gösterilen en çok öğe; fazlası "Tümü" ile açılır */
-export const SIDE_LIMIT = 3;
+export const SIDE_LIMIT = 2;
 
 /* --------------------------------------------------------------------------
    Ortak parçalar: Panom'un bütün yan kartları aynı iskeleti kullanır
@@ -17,6 +17,17 @@ export const SIDE_LIMIT = 3;
  * Panom yan kartı: başlık (+ isteğe bağlı sayı) ve sağda "Tümü".
  * Başlıkta ikon yok; başlığın kendisi yeter.
  */
+/** Tek panelde yığılan kartlar: cam yüzey dıştaki DashStack'ten gelir, aralarında ince çizgi olur */
+const StackedContext = createContext(false);
+
+export const DashStack: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
+  <StackedContext.Provider value>
+    <div className={cn("glass-panel divide-y divide-hairline rounded-panel", className)}>
+      <div className="relative z-10 divide-y divide-hairline">{children}</div>
+    </div>
+  </StackedContext.Provider>
+);
+
 export const DashCard: React.FC<{
   id: string;
   title: string;
@@ -24,8 +35,10 @@ export const DashCard: React.FC<{
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
-}> = ({ id, title, count, action, children, className }) => (
-  <section aria-labelledby={id} className={cn("glass-panel rounded-panel p-4 md:p-5", className)}>
+}> = ({ id, title, count, action, children, className }) => {
+  const stacked = useContext(StackedContext);
+  return (
+  <section aria-labelledby={id} className={cn(stacked ? "p-4 md:p-5" : "glass-panel rounded-panel p-4 md:p-5", className)}>
     <div className="relative z-10">
       <div className="flex items-baseline justify-between gap-2">
         <h2 id={id} className="flex items-baseline gap-2 font-display text-base font-semibold tracking-heading text-foreground">
@@ -37,7 +50,8 @@ export const DashCard: React.FC<{
       <div className="mt-2">{children}</div>
     </div>
   </section>
-);
+  );
+};
 
 /** Kart başlığının sağındaki "Tümü" — bağlantı ya da panel açan düğme */
 export const AllLink: React.FC<{ to?: string; onClick?: () => void; label: string }> = ({ to, onClick, label }) => {

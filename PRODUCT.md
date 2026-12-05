@@ -31,9 +31,9 @@ FikirHane, projelerin paylaşıldığı ve ekiple birlikte yönetildiği bir pla
 ## Brand Commitments
 
 - Ad: FikirHane.
-- Görsel dil (kullanıcı tarafından sabitlendi): glassmorphism, modern, premium, zengin animasyon.
+- Görsel dil: liquid glassmorphism, modern, premium; hareket minimal ve işlevsel (kısa geçişler, yükleme iskeletleri).
 - Renk: 60-30-10 kuralı. "Kobalt + Kıvılcım": 60 porselen / gece mürekkebi, 30 kobalt mavisi, 10 safran-amber kıvılcım (sayfa başına tek ana eylem ve rozetler).
-- Arka plan: koddan üretilen canlı aurora (statik görsel yok).
+- Arka plan: koddan üretilen, çok yavaş süzülen üç ışık kümesi (statik görsel yok).
 
 ## Evidence on Hand
 

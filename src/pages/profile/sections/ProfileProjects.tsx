@@ -53,11 +53,11 @@ export const ProfileProjects: React.FC<ProfileProjectsProps> = ({ projects, isLo
             key={p.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.05 * i, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, delay: 0.05 * i, ease: [0.23, 1, 0.32, 1] }}
           >
             <Link
               to={`/projects/${p.id}`}
-              className="glass-panel group flex h-full flex-col rounded-card p-5 transition-shadow duration-300 hover:shadow-glass-lg"
+              className="glass-panel group flex h-full flex-col rounded-card p-5 transition-shadow duration-200 hover:shadow-glass-lg"
             >
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <h3 className="min-w-0 truncate font-display text-base font-semibold tracking-heading text-foreground group-hover:text-primary">

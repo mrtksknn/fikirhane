@@ -5,7 +5,7 @@ import { AvatarStack, Avatar } from "@/components/ui";
 import { StageBadge } from "@/components/project";
 import { cn } from "@/lib/utils";
 
-const EASE = [0.16, 1, 0.3, 1] as [number, number, number, number];
+const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
 /** Örnek ekip: yalnızca baş harfler (gerçek kişi değil) */
 const TEAM = ["M K", "A Y", "D T", "E S"];
@@ -73,7 +73,7 @@ export const ProductPreview: React.FC<{ className?: string }> = ({ className }) 
             )}
             <span
               className={cn(
-                "flex-1 truncate text-sm transition-colors duration-500",
+                "flex-1 truncate text-sm transition-colors duration-300",
                 settled ? "text-muted-foreground line-through decoration-muted-foreground/50" : "text-foreground"
               )}
             >
