@@ -22,7 +22,7 @@
   .pulse-dot::after {
     display: none;
   }
-  .aurora-wash {
+  .aurora-blob {
     animation: none;
   }
   .skeleton {

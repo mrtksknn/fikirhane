@@ -1,21 +1,18 @@
 import React from "react";
 
 /**
- * FikirHane zemini — statik, tamamen koddan üretilir.
+ * FikirHane zemini — koddan üretilir, görsel dosyası yok.
  *
- * Katmanlar (alttan üste):
- *   1. Taban            --aurora-base (kobalt tonlu nötr)
- *   2. Kobalt aydınlığı sol üst köşede, çok düşük doygunlukta
- *   3. Sıcak yansıma    sağ altta, kıvılcım rengine göz kırpar
- *
- * Hareket, ızgara, gren ve imleç hüzmesi yok: zemin içeriğin arkasında
- * sessiz kalır, kişiliği başlıklar ve tek amber eylem taşır.
- * Renkler tokens.css'ten gelir; light/dark geçişinde kendiliğinden değişir.
+ * Dört yumuşak ışık lekesi (kobalt, camgöbeği, kıvılcım, gök) yavaşça süzülür;
+ * yalnızca transform animasyonu, bulanıklık sabit. İlk sürümdeki canlılığın
+ * sakinleşmiş hali: düşük doygunluk, 40–70 sn'lik döngüler. İmleç hüzmesi, ızgara
+ * ve gren yok. Renkler tokens.css'ten gelir; azaltılmış harekette lekeler durur.
  */
 export const AuroraBackground: React.FC = () => (
   <div className="aurora" aria-hidden="true">
-    <div className="aurora-wash aurora-wash--1" />
-    <div className="aurora-wash aurora-wash--2" />
-    <div className="aurora-wash aurora-wash--3" />
+    <div className="aurora-blob aurora-blob--4" />
+    <div className="aurora-blob aurora-blob--1" />
+    <div className="aurora-blob aurora-blob--2" />
+    <div className="aurora-blob aurora-blob--3" />
   </div>
 );

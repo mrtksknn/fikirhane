@@ -34,38 +34,65 @@
   background: var(--aurora-base);
   transition: background 300ms ease;
 }
-.aurora-wash {
+.aurora-blob {
   position: absolute;
   border-radius: 9999px;
-  transition: background-color 300ms ease;
+  filter: blur(64px);
+  will-change: transform;
+  transition: background-color 400ms ease;
 }
-.aurora-wash--1 {
-  width: 60vmax;
-  height: 60vmax;
+.aurora-blob--1 {
+  width: 58vmax;
+  height: 58vmax;
   left: -16vmax;
-  top: -24vmax;
-  background: radial-gradient(closest-side, var(--aurora-1), transparent);
-  animation: wash-drift-a 48s ease-in-out infinite alternate;
+  top: -22vmax;
+  background: var(--aurora-1);
+  animation: aurora-drift-1 44s ease-in-out infinite alternate;
 }
-.aurora-wash--2 {
+.aurora-blob--2 {
+  width: 48vmax;
+  height: 48vmax;
+  right: -14vmax;
+  top: -8vmax;
+  background: var(--aurora-2);
+  animation: aurora-drift-2 56s ease-in-out infinite alternate;
+}
+.aurora-blob--3 {
+  width: 34vmax;
+  height: 34vmax;
+  right: 6vmax;
+  bottom: -12vmax;
+  background: var(--aurora-3);
+  animation: aurora-drift-3 40s ease-in-out infinite alternate;
+}
+.aurora-blob--4 {
   width: 52vmax;
   height: 52vmax;
-  right: -14vmax;
-  bottom: -22vmax;
-  background: radial-gradient(closest-side, var(--aurora-2), transparent);
-  animation: wash-drift-b 56s ease-in-out infinite alternate;
+  left: 12vmax;
+  bottom: -28vmax;
+  background: var(--aurora-4);
+  animation: aurora-drift-4 64s ease-in-out infinite alternate;
 }
-.aurora-wash--3 {
-  width: 44vmax;
-  height: 44vmax;
-  right: 8vmax;
-  top: -18vmax;
-  background: radial-gradient(closest-side, var(--aurora-3), transparent);
-  animation: wash-drift-b 64s ease-in-out infinite alternate-reverse;
+@keyframes aurora-drift-1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(10vmax, 7vmax, 0) scale(1.1); }
+  100% { transform: translate3d(3vmax, 13vmax, 0) scale(0.95); }
 }
-/* Çok yavaş süzülme: yalnızca transform, cama canlılık verir */
-@keyframes wash-drift-a { to { transform: translate3d(6vmax, 5vmax, 0); } }
-@keyframes wash-drift-b { to { transform: translate3d(-6vmax, -4vmax, 0); } }
+@keyframes aurora-drift-2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-12vmax, 8vmax, 0) scale(0.92); }
+  100% { transform: translate3d(-5vmax, -3vmax, 0) scale(1.08); }
+}
+@keyframes aurora-drift-3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-15vmax, -8vmax, 0) scale(1.15); }
+  100% { transform: translate3d(-6vmax, -14vmax, 0) scale(0.92); }
+}
+@keyframes aurora-drift-4 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(9vmax, -10vmax, 0) scale(1.06); }
+  100% { transform: translate3d(-9vmax, -5vmax, 0) scale(0.97); }
+}
 
 /* =====================================================================
    Yüzey sınıfları
@@ -85,10 +112,47 @@
   box-shadow: var(--glass-shadow);
 }
 
+/* Cam kenar ışığı: köşelerde parlayan, ortada kaybolan 1px degrade çerçeve (mercek kenarı) */
+.glass-panel::before,
+.glass-popover::before,
+.float-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    hsl(0 0% 100% / var(--lens-edge, 0.95)) 0%,
+    hsl(0 0% 100% / 0) 28%,
+    hsl(0 0% 100% / 0) 68%,
+    hsl(0 0% 100% / calc(var(--lens-edge, 0.95) * 0.6)) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.dark .glass-panel,
+.dark .glass-popover,
+.dark .float-surface {
+  --lens-edge: 0.4;
+}
+:where(.glass-popover, .float-surface) {
+  position: relative;
+}
+
+/* Mercek bükmesi (Chromium, fare): arka plan kenarlarda SVG haritasıyla kırılır */
+.lens-refract .glass-panel,
+.lens-refract .glass-popover {
+  -webkit-backdrop-filter: url(#fh-lens) blur(calc(var(--glass-blur) * 0.6)) saturate(var(--glass-saturate));
+  backdrop-filter: url(#fh-lens) blur(calc(var(--glass-blur) * 0.6)) saturate(var(--glass-saturate));
+}
+
 /* Gezinme yüzeyi (masaüstü rayı): panel ile aynı yüzey, aynı dil */
 /* Gezinme yüzeyi: panel + biraz daha yoğun cam */
 .glass-liquid {
-  --glass-blur: 28px;
+  --glass-blur: 20px;
 }
 
 /* Seçili gezinme öğesi: kobalt-sis zemin, ince kobalt çizgi */
