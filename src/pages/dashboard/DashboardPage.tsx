@@ -101,7 +101,7 @@ export const DashboardPage: React.FC = () => {
     };
   }, []);
 
-  const all = tasks ?? [];
+  const all = useMemo(() => tasks ?? [], [tasks]);
   const counts = useMemo(() => countFilters(all), [all]);
   const filtered = useMemo(() => (filter ? all.filter((t) => matchesFilter(t, filter)) : all), [all, filter]);
   const openTasks = filtered.filter((t) => t.status !== DONE);

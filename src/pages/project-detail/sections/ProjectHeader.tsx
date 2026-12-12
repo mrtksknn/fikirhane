@@ -22,7 +22,7 @@ export interface ProjectHeaderProps {
 
 /**
  * Başlık: geri, ad, aşama, görünürlük, sahip, beğeni ve bağlama göre tek ana eylem.
- *   ziyaretçi → "Katılma isteği gönder" (kıvılcım)
+ *   ziyaretçi → "Katılma isteği gönder" (mercan)
  *   bekleyen istek → "İsteği geri çek"
  */
 export const ProjectHeader: React.FC<ProjectHeaderProps> = ({

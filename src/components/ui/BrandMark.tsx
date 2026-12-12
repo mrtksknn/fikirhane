@@ -9,7 +9,7 @@ export interface BrandMarkProps {
 }
 
 /**
- * FikirHane işareti: kobalt cam kare içinde, köşesinden kıvılcım saçan
+ * FikirHane işareti: duman cam kare içinde, köşesinden kıvılcım saçan
  * bir fikir (ampul değil — dört kollu kıvılcım). public/favicon.svg ile aynı çizim.
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({ className, animated = true }) => (

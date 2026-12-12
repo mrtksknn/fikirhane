@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Archive, ArchiveRestore, FolderKanban, Plus, SearchX, SlidersHorizontal } from "lucide-react";
 import { PageContainer } from "@/components/layout";
-import { Alert, Button, DropdownSelect, EmptyState, PageHeader, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
+import { Alert, Button, DropdownSelect, EmptyState, ListNote, PageHeader, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
 import { MyProjectCard } from "@/components/project";
 import { notifyProjectsChanged, PROJECTS_CHANGED_EVENT, useMyProjects } from "@/hooks";
 import { teamService } from "@/services";
@@ -45,7 +45,7 @@ export const ProjectsPage: React.FC = () => {
     return () => window.removeEventListener(PROJECTS_CHANGED_EVENT, loadArchived);
   }, [loadArchived]);
 
-  const projects = view === "archived" ? archived ?? [] : active.projects;
+  const projects = useMemo(() => (view === "archived" ? archived ?? [] : active.projects), [view, archived, active.projects]);
   const isLoading = view === "archived" ? archived === null && !archivedFailed : active.isLoading;
   const failed = view === "archived" ? archivedFailed : active.failed;
   const refresh = view === "archived" ? loadArchived : active.refresh;
@@ -242,6 +242,26 @@ export const ProjectsPage: React.FC = () => {
                 />
               ))}
             </ul>
+          )}
+
+          {view === "active" && visible.length > 0 && visible.length <= 4 && (
+            <ListNote
+              summary={[
+                `${visible.length} proje`,
+                stage !== "all" ? STAGE_LABELS[stage] : null,
+                role === "owner" ? "sahibi oldukların" : role === "member" ? "üyesi oldukların" : null,
+                query.trim() ? `“${query.trim()}” araması` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            >
+              <Button variant="outline" size="sm" leftIcon={<Plus />} onClick={() => setCreating(true)}>
+                Yeni proje
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/explore")}>
+                Keşfet'te proje bul
+              </Button>
+            </ListNote>
           )}
         </div>
       )}

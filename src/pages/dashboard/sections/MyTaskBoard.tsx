@@ -55,7 +55,7 @@ export const MyTaskBoard: React.FC<MyTaskBoardProps> = ({ tasks, isLoading, onMo
 
   return (
     <div className="glass-panel h-full min-h-0 rounded-panel">
-      <div className="relative z-10 grid h-full min-h-0 grid-cols-4 divide-x divide-hairline">
+      <div className="relative z-10 grid h-full min-h-0 grid-cols-2 grid-rows-2 lg:grid-cols-4 lg:grid-rows-1 [&>*]:border-hairline [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 lg:[&>*:not(:first-child)]:border-l">
         {TASK_STATUSES.map((status, i) => {
           const list = column(status);
           const next = TASK_STATUSES[i + 1];
@@ -126,7 +126,7 @@ export const MyTaskBoard: React.FC<MyTaskBoardProps> = ({ tasks, isLoading, onMo
                           className="block w-full text-left"
                           aria-label={`${taskCode(t.project_title, t)} ${t.title}, ${t.project_title}`}
                         >
-                          <span className={cn("line-clamp-2 text-sm font-medium leading-snug", done ? "text-muted-foreground" : "text-foreground")}>
+                          <span title={t.title} className={cn("line-clamp-3 text-sm font-medium leading-snug", done ? "text-muted-foreground" : "text-foreground")}>
                             {!done && <PriorityDot task={t} />}
                             {t.title}
                           </span>

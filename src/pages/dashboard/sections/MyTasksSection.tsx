@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, ChevronsUp } from "lucide-react";
 import { Skeleton, SwipeAction, toast } from "@/components/ui";
 import { addDaysISO, formatDate, todayLocalISO } from "@/lib/date";
 import { taskCode } from "@/lib/taskCode";
@@ -30,10 +30,11 @@ const groupOf = (task: MyTask, today: string, weekEnd: string): GroupId => {
 
 const PRIORITY_RANK = { yuksek: 0, orta: 1, dusuk: 2 } as const;
 
-/** Yüksek öncelik: başlığın önünde küçük bir nokta. Panom'da renkli nokta yalnızca bu anlama gelir. */
+/** Yüksek öncelik: başlığın önünde yukarı çift ok (Panom'da başka bir anlamı yoktur). Üzerine gelince adı görünür. */
 export const PriorityDot: React.FC<{ task: Pick<MyTask, "priority"> }> = ({ task }) =>
   task.priority === "yuksek" ? (
-    <span className="mr-1.5 inline-block size-1.5 shrink-0 -translate-y-px rounded-full bg-warning align-middle" title="Yüksek öncelik">
+    <span className="mr-1 inline-flex -translate-y-px align-middle text-warning" title="Yüksek öncelik">
+      <ChevronsUp className="size-3.5" aria-hidden="true" />
       <span className="sr-only">Yüksek öncelik: </span>
     </span>
   ) : null;
@@ -41,7 +42,7 @@ export const PriorityDot: React.FC<{ task: Pick<MyTask, "priority"> }> = ({ task
 /** Satır metni: başlık ve tek satır meta (kod · proje · yalnızca ilerleyen durum) */
 const TaskText: React.FC<{ task: MyTask }> = ({ task: t }) => (
   <>
-    <span className="line-clamp-2 text-sm font-medium leading-snug text-foreground md:block md:truncate">
+    <span className="line-clamp-2 text-sm font-medium leading-snug text-foreground md:block md:truncate" title={t.title}>
       <PriorityDot task={t} />
       {t.title}
     </span>

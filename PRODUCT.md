@@ -32,7 +32,7 @@ FikirHane, projelerin paylaşıldığı ve ekiple birlikte yönetildiği bir pla
 
 - Ad: FikirHane.
 - Görsel dil: liquid glassmorphism, modern, premium; hareket minimal ve işlevsel (kısa geçişler, yükleme iskeletleri).
-- Renk: 60-30-10 kuralı. "Kobalt + Kıvılcım": 60 porselen / gece mürekkebi, 30 kobalt mavisi, 10 safran-amber kıvılcım (sayfa başına tek ana eylem ve rozetler).
+- Renk: 60-30-10 kuralı. "Duman & Mercan": 60 porselen / gece mürekkebi, 30 duman (kurşuni mavi-gri), 10 mercan (sayfa başına tek ana eylem ve rozetler). Mor ve lavanta tonları kullanılmaz.
 - Arka plan: koddan üretilen, çok yavaş süzülen üç ışık kümesi (statik görsel yok).
 
 ## Evidence on Hand
@@ -43,7 +43,7 @@ FikirHane, projelerin paylaşıldığı ve ekiple birlikte yönetildiği bir pla
 ## Product Principles
 
 1. İçerik önce gelir: arayüz projenin ve işin önüne geçmez, onu taşır.
-2. Tek ana eylem: her ekranda kıvılcım rengi yalnızca bir yerde parlar.
+2. Tek ana eylem: her ekranda mercan rengi yalnızca bir yerde parlar.
 3. Hareket anlam taşır: animasyon durumu ve hiyerarşiyi anlatır, hareket azaltma tercihine uyar.
 4. Her iki temada eşit kalite: dark mod light modun kopyası değil, kendi ışığıyla tasarlanır.
 

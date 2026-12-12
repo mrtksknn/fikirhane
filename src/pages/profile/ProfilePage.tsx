@@ -4,15 +4,10 @@ import { UserRoundX } from "lucide-react";
 import { PageContainer } from "@/components/layout";
 import { Alert, Button, EmptyState, Skeleton } from "@/components/ui";
 import { useAuth } from "@/context";
+import { useAsync } from "@/hooks";
 import { profileService } from "@/services";
 import type { Profile, ProfileProject, PublicProfile } from "@/types";
 import { AppearanceSettings, ProfileCard, ProfileEditForm, ProfileProjects } from "./sections";
-
-type LoadState =
-  | { kind: "loading" }
-  | { kind: "ready"; profile: PublicProfile }
-  | { kind: "missing" }
-  | { kind: "error"; message: string };
 
 const toPublic = (p: Profile): PublicProfile => ({
   id: p.id,
@@ -29,45 +24,25 @@ export const ProfilePage: React.FC = () => {
   const { username = "" } = useParams();
   const navigate = useNavigate();
   const { user, refreshProfile } = useAuth();
-  const [state, setState] = useState<LoadState>({ kind: "loading" });
-  const [projects, setProjects] = useState<ProfileProject[]>([]);
-  const [projectsLoading, setProjectsLoading] = useState(true);
   const [editing, setEditing] = useState(false);
 
-  // Profil
-  useEffect(() => {
-    let cancelled = false;
-    setState({ kind: "loading" });
-    setEditing(false);
-    profileService
-      .getProfileByUsername(username)
-      .then((p) => !cancelled && setState(p ? { kind: "ready", profile: p } : { kind: "missing" }))
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setState({ kind: "error", message: err instanceof Error ? err.message : "Profil yüklenemedi." });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [username]);
+  // Profil: null = bulunamadı
+  const profileQuery = useAsync(() => profileService.getProfileByUsername(username), [username]);
+  const profile: PublicProfile | null | undefined = profileQuery.data;
 
-  // Projeler (profil gelince, tek çağrı)
-  const profileId = state.kind === "ready" ? state.profile.id : null;
-  useEffect(() => {
-    if (!profileId) return;
-    let cancelled = false;
-    setProjectsLoading(true);
-    profileService
-      .getUserPublicProjects(profileId)
-      .then((rows) => !cancelled && setProjects(rows))
-      .catch(() => !cancelled && setProjects([]))
-      .finally(() => !cancelled && setProjectsLoading(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [profileId]);
+  // Başka profile geçince düzenleme kapanır
+  useEffect(() => setEditing(false), [username]);
 
-  if (state.kind === "loading") {
+  // Projeler (profil gelince, tek çağrı); hata olursa liste boş görünür
+  const profileId = profile?.id ?? null;
+  const projectsQuery = useAsync(() => profileService.getUserPublicProjects(profileId as string), [profileId], {
+    enabled: profileId !== null,
+  });
+  const projects: ProfileProject[] = projectsQuery.status === "error" ? [] : projectsQuery.data ?? [];
+  const projectsLoading = profileId !== null && projectsQuery.isLoading;
+
+  // Aynı adres yeniden yüklenirken eski profil kalır; ilk yükleme ve başka profile geçişte iskelet
+  if (profileQuery.isLoading && profile?.username !== username) {
     return (
       <PageContainer>
         <div className="glass-panel flex gap-5 rounded-panel p-8" aria-busy="true" aria-label="Profil yükleniyor">
@@ -82,7 +57,21 @@ export const ProfilePage: React.FC = () => {
     );
   }
 
-  if (state.kind === "missing") {
+  if (profileQuery.status === "error") {
+    const message = profileQuery.error instanceof Error ? profileQuery.error.message : "Profil yüklenemedi.";
+    return (
+      <PageContainer>
+        <Alert tone="error">
+          {message}{" "}
+          <button type="button" onClick={profileQuery.reload} className="font-semibold underline">
+            Tekrar dene
+          </button>
+        </Alert>
+      </PageContainer>
+    );
+  }
+
+  if (!profile) {
     return (
       <PageContainer>
         <EmptyState
@@ -99,20 +88,11 @@ export const ProfilePage: React.FC = () => {
     );
   }
 
-  if (state.kind === "error") {
-    return (
-      <PageContainer>
-        <Alert tone="error">{state.message}</Alert>
-      </PageContainer>
-    );
-  }
-
-  const { profile } = state;
   const isOwn = user?.id === profile.id;
   const name = profile.full_name || profile.username;
 
   const handleSaved = async (updated: Profile) => {
-    setState({ kind: "ready", profile: toPublic(updated) });
+    profileQuery.setData(toPublic(updated));
     setEditing(false);
     await refreshProfile(); // menüdeki ad / kullanıcı adı güncellensin
     if (updated.username !== username) navigate(`/u/${updated.username}`, { replace: true });

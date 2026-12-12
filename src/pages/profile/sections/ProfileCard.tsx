@@ -27,13 +27,6 @@ export interface ProfileCardProps {
   projectsLoading?: boolean;
 }
 
-const Stat: React.FC<{ value: number | string; label: string }> = ({ value, label }) => (
-  <div className="min-w-0 rounded-tile bg-foreground/5 px-3 py-2.5 text-center">
-    <p className="font-display text-xl font-semibold tabular-nums text-foreground">{value}</p>
-    <p className="truncate text-caption text-muted-foreground">{label}</p>
-  </div>
-);
-
 /** Profil vitrini: kapak, kimlik, sayılar, aşama dağılımı, yetenekler ve çalışma alanları */
 export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, isOwn, onEdit, projects = [], projectsLoading = false }) => {
   const name = profile.full_name || profile.username;
@@ -46,7 +39,6 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, isOwn, onEdit
     return {
       total: projects.length,
       owned: projects.filter((p) => p.role === "owner").length,
-      active: projects.filter((p) => p.stage === "aktif").length,
       byStage,
       topTags,
     };
@@ -60,11 +52,11 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, isOwn, onEdit
       aria-labelledby="profile-name"
       className="glass-panel overflow-hidden rounded-panel"
     >
-      {/* Kapak: marka renklerinden yumuşak bir şerit; avatar üstüne biner */}
-      <div aria-hidden="true" className="h-24 bg-gradient-to-br from-primary/45 via-primary/20 to-cta/30" />
+      {/* Kapak: düz duman tonu; avatar üstüne biner */}
+      <div aria-hidden="true" className="h-16 bg-primary/10" />
 
       <div className="relative z-10 px-5 pb-6 sm:px-6">
-        <div className="-mt-10 flex items-end justify-between gap-3">
+        <div className="-mt-9 flex items-end justify-between gap-3">
           <span className="rounded-full ring-4 ring-background/70">
             <Avatar name={name} size="lg" labelled />
           </span>
@@ -90,23 +82,23 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile, isOwn, onEdit
           )
         )}
 
-        {/* Sayılar */}
         {!projectsLoading && summary.total > 0 && (
-          <div className="mt-5 grid grid-cols-3 gap-2">
-            <Stat value={summary.total} label="Proje" />
-            <Stat value={summary.owned} label="Sahibi" />
-            <Stat value={summary.active} label="Aktif" />
-          </div>
+          <p className="mt-4 text-sm text-foreground">
+            {summary.total} projede yer alıyor
+            {summary.owned > 0 && <span className="text-muted-foreground"> · {summary.owned} tanesinin sahibi</span>}
+          </p>
         )}
 
         {/* Aşama dağılımı */}
         {!projectsLoading && summary.byStage.length > 0 && (
-          <div className="mt-4">
+          <div className="mt-3">
+            {summary.byStage.length > 1 && (
             <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Projelerin aşamalara dağılımı">
               {summary.byStage.map(({ stage, count }) => (
                 <span key={stage} className={cn("block h-full", STAGE_BAR[stage])} style={{ flexGrow: count } as React.CSSProperties} />
               ))}
             </div>
+            )}
             <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-caption text-muted-foreground">
               {summary.byStage.map(({ stage, count }) => (
                 <li key={stage} className="inline-flex items-center gap-1.5">

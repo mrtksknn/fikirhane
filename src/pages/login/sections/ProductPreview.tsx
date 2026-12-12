@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, Circle, CircleDashed, FolderKanban, Lightbulb, ThumbsUp } from "lucide-react";
+import { CheckCircle2, Circle, CircleDashed, FolderKanban, Lightbulb } from "lucide-react";
 import { AvatarStack, Avatar } from "@/components/ui";
 import { StageBadge } from "@/components/project";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ export const ProductPreview: React.FC<{ className?: string }> = ({ className }) 
   return (
     <figure className={cn("w-full", className)}>
       <figcaption className="sr-only">
-        Örnek proje görünümü: dört kişilik bir ekip, görevleri paylaşıyor ve ekipten gelen bir fikri kabul ediyor.
+        Örnek proje görünümü: ekip görevleri paylaşıyor ve gelen bir fikir kabul ediliyor.
       </figcaption>
 
       <div aria-hidden="true" className="glass-panel rounded-panel p-4 sm:p-5">
@@ -45,8 +45,8 @@ export const ProductPreview: React.FC<{ className?: string }> = ({ className }) 
             <FolderKanban className="size-4.5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-base font-semibold tracking-heading text-foreground">Mahalle Takas</p>
-            <p className="text-xs text-muted-foreground">4 üye · 12 görev</p>
+            <p className="truncate font-display text-base font-semibold tracking-heading text-foreground">Örnek proje</p>
+            <p className="text-xs text-muted-foreground">Ekip, görevler, fikirler</p>
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <StageBadge stage="aktif" />
@@ -79,8 +79,7 @@ export const ProductPreview: React.FC<{ className?: string }> = ({ className }) 
             >
               Giriş ekranı tasarımı
             </span>
-            <span className="text-xs tabular-nums text-muted-foreground">3 gün</span>
-            <Avatar name="M K" size="sm" />
+                        <Avatar name="M K" size="sm" />
           </motion.div>
 
           <motion.div {...row(2)} className="flex items-center gap-3 rounded-tile bg-foreground/5 px-3 py-2.5">
@@ -100,18 +99,7 @@ export const ProductPreview: React.FC<{ className?: string }> = ({ className }) 
         >
           <Lightbulb className="size-4 text-accent-strong" />
           <span className="flex-1 truncate text-sm text-foreground">Karanlık mod önerisi</span>
-          <span className="inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground">
-            <ThumbsUp className="size-3.5" />
-            <motion.span
-              key={settled ? 12 : 11}
-              initial={settled ? { y: 6, opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.3, ease: EASE }}
-              className="inline-block w-4 text-right"
-            >
-              {settled ? 12 : 11}
-            </motion.span>
-          </span>
+          {!settled && <span className="text-xs text-muted-foreground">Oylanıyor</span>}
           {settled && (
             <motion.span
               initial={{ opacity: 0, x: -6 }}

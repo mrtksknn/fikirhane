@@ -11,7 +11,7 @@
      .glass-popover  açılır menü / modal / bildirim: büyük gölge
      .glass-field    form alanı
      .glass-control  ikincil kontrol (nötr, kuyu zeminli)
-     .glass-lens     seçili gezinme öğesi: kobalt-sis zemin
+     .glass-lens     seçili gezinme öğesi: duman-sis zemin
      .glass-droplet  seçili segment: yükselmiş yüzey
    Saydamlık + bulanıklık yalnızca üstte yüzen, altından içerik kayan
    yüzeylerde kalır (.float-surface: mobil sekme çubuğu, alttan panel).
@@ -21,7 +21,7 @@
 
 /* =====================================================================
    Zemin (components/layout/AuroraBackground.tsx)
-   Statik: taban + tek kobalt aydınlığı (sol üst) + hafif sıcak yansıma
+   Statik: taban + tek duman aydınlığı (sol üst) + hafif sıcak yansıma
    (sağ alt). Animasyon, ızgara, gren ve imleç hüzmesi yok.
    ===================================================================== */
 
@@ -155,7 +155,7 @@
   --glass-blur: 20px;
 }
 
-/* Seçili gezinme öğesi: kobalt-sis zemin, ince kobalt çizgi */
+/* Seçili gezinme öğesi: duman-sis zemin, ince duman çizgi */
 .glass-lens {
   background: linear-gradient(160deg, hsl(0 0% 100% / 0.55), hsl(var(--primary) / 0.14));
   box-shadow:
@@ -226,7 +226,7 @@
 }
 
 /* =====================================================================
-   Ana eylem (CTA) — kıvılcım: düz amber, parıltısız.
+   Ana eylem (CTA) — mercan: düz ton, parıltısız.
    Basınca küçülme Button.tsx'te (whileTap); hover'da yalnızca renk.
    ===================================================================== */
 .btn-spark {
@@ -245,16 +245,16 @@
   }
 }
 
-/* Kobalt (marka) yüzeyi: logo, avatar */
+/* Duman (marka) yüzeyi: logo, avatar */
 .brand-surface {
   background-color: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.22);
 }
-/* Dark modda kobalt açılır; beyaz harf kontrastı için marka yüzeyi derin kalır */
+/* Dark modda duman açılır; beyaz harf kontrastı için marka yüzeyi derin kalır */
 .dark .brand-surface {
   color: hsl(0 0% 100%);
-  background-color: hsl(226 62% 50%);
+  background-color: hsl(213 24% 38%);
   box-shadow: inset 0 1px 0 0 hsl(0 0% 100% / 0.18);
 }
 

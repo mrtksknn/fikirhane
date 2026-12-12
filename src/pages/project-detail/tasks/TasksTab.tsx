@@ -1,29 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Flag, ListChecks, Pencil, Plus, SearchX, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
-import { TaskCalendar, type CalendarSpan, type CalendarTaskItem } from "@/components/project";
-import { Alert, Button, ConfirmDialog, DropdownSelect, EmptyState, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
-import { formatRange, monthStartISO, todayLocalISO } from "@/lib/date";
-import { taskCode } from "@/lib/taskCode";
-import { cn } from "@/lib/utils";
+import { ListChecks, Plus, SearchX } from "lucide-react";
+import { TaskCalendar } from "@/components/project";
+import { Alert, Button, ConfirmDialog, EmptyState, Skeleton, toast } from "@/components/ui";
+import { monthStartISO, todayLocalISO } from "@/lib/date";
 import { sprintService, taskService } from "@/services";
-import { PRIORITY_LABELS, TASK_PRIORITIES, type ProjectSprint, type TaskStatus, type TeamMember, type TeamTask } from "@/types";
+import type { ProjectSprint, TaskStatus, TeamMember, TeamTask } from "@/types";
+import { SprintBar } from "./SprintBar";
 import { SprintDialog } from "./SprintDialog";
 import { TaskBoard } from "./TaskBoard";
+import { TaskFilters } from "./TaskFilters";
 import { TaskSheet, type TaskSheetProps } from "./TaskSheet";
-
-const ALL = "all";
-const BACKLOG = "backlog";
-type View = "board" | "calendar";
-
-/** Bugünü kapsayan sprint, yoksa en yakın gelecek, yoksa "tümü" */
-const pickDefaultSprint = (sprints: ProjectSprint[]): string => {
-  const today = todayLocalISO();
-  const active = sprints.find((s) => s.start_date && s.end_date && s.start_date <= today && today <= s.end_date);
-  if (active) return active.id;
-  const next = sprints.find((s) => s.start_date && s.start_date > today);
-  return next?.id ?? ALL;
-};
+import { ALL, BACKLOG, filterTasks, inSprint, pickDefaultSprint, toCalendarItems, toCalendarSpans, type View } from "./tasksModel";
 
 export interface TasksTabProps {
   projectId: string;
@@ -49,8 +37,6 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
   const [mine, setMine] = useState(false);
   const [priority, setPriority] = useState<string>(ALL);
   const [area, setArea] = useState<string>(ALL);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilters = (mine ? 1 : 0) + (priority !== ALL ? 1 : 0) + (area !== ALL ? 1 : 0);
   const [query, setQuery] = useState("");
 
   const [sheet, setSheet] = useState<TaskSheetProps["open"]>(null);
@@ -109,20 +95,13 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
 
   const areas = useMemo(() => Array.from(new Set(tasks.map((t) => t.area).filter(Boolean))).sort((a, b) => a.localeCompare(b, "tr")), [tasks]);
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase("tr");
-    return tasks.filter(
-      (t) =>
-        (sprint === ALL || (sprint === BACKLOG ? !t.sprint_id : t.sprint_id === sprint)) &&
-        (!mine || t.assignee_id === myUserId) &&
-        (priority === ALL || t.priority === priority) &&
-        (area === ALL || t.area === area) &&
-        (!q || t.title.toLocaleLowerCase("tr").includes(q) || taskCode(projectTitle, t).toLocaleLowerCase("tr").includes(q))
-    );
-  }, [tasks, sprint, mine, priority, area, query, myUserId, projectTitle]);
+  const visible = useMemo(
+    () => filterTasks(tasks, { sprint, mine, priority, area, query }, myUserId, projectTitle),
+    [tasks, sprint, mine, priority, area, query, myUserId, projectTitle]
+  );
 
   const currentSprint = sprints.find((s) => s.id === sprint);
-  const sprintTasks = tasks.filter((t) => (sprint === ALL ? true : sprint === BACKLOG ? !t.sprint_id : t.sprint_id === sprint));
+  const sprintTasks = tasks.filter((t) => inSprint(t, sprint));
   const doneCount = sprintTasks.filter((t) => t.status === "Tamamlandı").length;
   const filtersActive = mine || priority !== ALL || area !== ALL || query.trim() !== "";
 
@@ -143,27 +122,9 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
   const openNew = (status: TaskStatus = "Yapılacak") =>
     setSheet({ task: null, status, sprintId: sprint !== ALL && sprint !== BACKLOG ? sprint : null });
 
-  const calendarItems: CalendarTaskItem[] = visible
-    .filter((t) => t.due_date)
-    .map((t) => ({
-      id: t.id,
-      code: taskCode(projectTitle, t),
-      title: t.title,
-      date: t.due_date!,
-      done: t.status === "Tamamlandı",
-      priority: t.priority,
-      meta: t.assignee_name ? `${t.status} · ${t.assignee_name}` : t.status,
-    }));
-  const calendarSpans: CalendarSpan[] = sprints
-    .filter((s) => s.start_date && s.end_date && (sprint === ALL || sprint === BACKLOG || s.id === sprint))
-    .map((s) => ({ id: s.id, label: s.name, start: s.start_date!, end: s.end_date! }));
+  const calendarItems = toCalendarItems(visible, projectTitle);
+  const calendarSpans = toCalendarSpans(sprints, sprint);
   const undated = visible.filter((t) => !t.due_date).length;
-
-  const sprintOptions = [
-    { id: ALL, label: "Tüm görevler" },
-    ...sprints.map((s) => ({ id: s.id, label: s.name })),
-    { id: BACKLOG, label: "Sprintsiz görevler" },
-  ];
 
   if (loading) {
     return (
@@ -191,115 +152,34 @@ export const TasksTab: React.FC<TasksTabProps> = ({ projectId, projectTitle, mem
 
   return (
     <div className="space-y-5">
-      {/* Sprint çubuğu: üst satır seçici + eylemler, alt satır ilerleme */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="min-w-0 flex-1 sm:flex-none">
-            <DropdownSelect options={sprintOptions} value={sprint} onChange={setSprint} icon={<Flag className="size-4" />} size="md" />
-          </div>
-          {isOwner && currentSprint && (
-            <>
-              <Button variant="ghost" size="icon-sm" aria-label={`${currentSprint.name} sprintini düzenle`} title="Sprinti düzenle" onClick={() => setEditSprint(true)}>
-                <Pencil />
-              </Button>
-              <Button variant="ghost" size="icon-sm" aria-label={`${currentSprint.name} sprintini sil`} title="Sprinti sil" onClick={() => setDeleteSprint(true)}>
-                <Trash2 />
-              </Button>
-            </>
-          )}
-          <div className="flex items-center gap-2 sm:ml-auto">
-            {isOwner && (
-              <>
-                <Button variant="outline" size="icon-sm" aria-label="Yeni sprint" title="Yeni sprint" onClick={() => setSprintDialog(true)} className="sm:hidden">
-                  <Plus />
-                </Button>
-                <Button variant="outline" size="sm" leftIcon={<Plus />} onClick={() => setSprintDialog(true)} className="hidden sm:inline-flex">
-                  Sprint
-                </Button>
-              </>
-            )}
-            <Button variant="primary" size="sm" leftIcon={<Plus />} onClick={() => openNew()} className="hidden sm:inline-flex">
-              Görev ekle
-            </Button>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 text-meta text-muted-foreground">
-          <span className="shrink-0">
-            <span className="font-semibold tabular-nums text-foreground">{doneCount}/{sprintTasks.length}</span> tamamlandı
-          </span>
-          <span className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
-            <span
-              className="block h-full rounded-full bg-primary"
-              style={{ width: `${sprintTasks.length ? Math.round((doneCount / sprintTasks.length) * 100) : 0}%` }}
-            />
-          </span>
-          {currentSprint && (currentSprint.start_date || currentSprint.end_date) && (
-            <span className="shrink-0 tabular-nums">{formatRange(currentSprint.start_date, currentSprint.end_date)}</span>
-          )}
-        </div>
-      </div>
-      {/* Telefon: ana eylem başparmağın altında, sekme çubuğunun üstünde yüzer */}
-      <Button
-        variant="primary"
-        leftIcon={<Plus />}
-        onClick={() => openNew()}
-        className={cn("fixed bottom-28 right-4 z-30 h-12 rounded-full px-5 shadow-glass-lg sm:hidden", view === "calendar" && "hidden")}
-      >
-        Görev ekle
-      </Button>
-      {currentSprint?.goal && <p className="-mt-2 line-clamp-2 text-sm text-muted-foreground">Hedef: {currentSprint.goal}</p>}
+      <SprintBar
+        sprints={sprints}
+        sprint={sprint}
+        onSprintChange={setSprint}
+        currentSprint={currentSprint}
+        isOwner={isOwner}
+        view={view}
+        doneCount={doneCount}
+        totalCount={sprintTasks.length}
+        onEditSprint={() => setEditSprint(true)}
+        onDeleteSprint={() => setDeleteSprint(true)}
+        onNewSprint={() => setSprintDialog(true)}
+        onNewTask={() => openNew()}
+      />
 
-      {/* Süzgeçler */}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <SegmentedControl<View>
-            label="Görünüm"
-            size="sm"
-            value={view}
-            onChange={setView}
-            options={[
-              { value: "board", label: "Pano" },
-              { value: "calendar", label: "Takvim" },
-            ]}
-          />
-          {/* Telefonda süzgeçler tek düğmenin arkasında; masaüstünde hep açık */}
-          <button
-            type="button"
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen((o) => !o)}
-            className="glass-control inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-meta font-medium text-foreground md:hidden"
-          >
-            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-            Süzgeç
-            {activeFilters > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-caption font-semibold tabular-nums text-primary-foreground">{activeFilters}</span>
-            )}
-          </button>
-          <div className={cn("w-full flex-wrap items-center gap-2 md:flex md:w-auto", filtersOpen ? "flex" : "hidden")}>
-          <button
-            type="button"
-            aria-pressed={mine}
-            onClick={() => setMine((m) => !m)}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-meta font-medium transition-colors duration-150",
-              mine ? "border-primary/30 bg-primary-soft text-primary" : "glass-control text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <UserRound className="size-3.5" aria-hidden="true" />
-            Bana atananlar
-          </button>
-          <DropdownSelect
-            options={[{ id: ALL, label: "Tüm öncelikler" }, ...TASK_PRIORITIES.map((p) => ({ id: p, label: PRIORITY_LABELS[p] }))]}
-            value={priority}
-            onChange={setPriority}
-          />
-          {areas.length > 0 && (
-            <DropdownSelect options={[{ id: ALL, label: "Tüm alanlar" }, ...areas.map((a) => ({ id: a, label: a }))]} value={area} onChange={setArea} />
-          )}
-          </div>
-        </div>
-        <SearchInput value={query} onChange={setQuery} placeholder="Görev ya da kod ara" aria-label="Görevlerde ara" size="md" className={cn("lg:max-w-xs", view === "calendar" && "hidden md:flex")} />
-      </div>
+      <TaskFilters
+        view={view}
+        onViewChange={setView}
+        mine={mine}
+        setMine={setMine}
+        priority={priority}
+        setPriority={setPriority}
+        area={area}
+        setArea={setArea}
+        areas={areas}
+        query={query}
+        setQuery={setQuery}
+      />
 
       {tasks.length === 0 ? (
         <EmptyState

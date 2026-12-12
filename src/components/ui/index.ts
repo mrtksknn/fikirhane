@@ -14,6 +14,7 @@ export * from "./ConfirmDialog";
 export * from "./Alert";
 export * from "./Divider";
 export * from "./EmptyState";
+export * from "./ListNote";
 export * from "./Textarea";
 export * from "./TagInput";
 export * from "./SegmentedControl";

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Heart, MessageSquare, Users } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { StageBadge } from "@/components/project";
+import { descriptionSummary } from "@/lib/description";
 import { formatRelative } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { PublicProject } from "@/services";
@@ -46,7 +47,7 @@ export const ExploreCard: React.FC<ExploreCardProps> = ({ project: p, index, lik
         <StageBadge stage={p.stage} />
       </div>
 
-      {p.description && <p className={cn("mt-2 text-sm text-muted-foreground", featured ? "line-clamp-4 max-w-measure" : "line-clamp-3")}>{p.description}</p>}
+      {p.description && <p className={cn("mt-2 text-sm text-muted-foreground", featured ? "line-clamp-4 max-w-measure" : "line-clamp-3")}>{descriptionSummary(p.description)}</p>}
 
       {p.tags.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Etiketler">

@@ -8,6 +8,7 @@ import {
   type PublicProfile,
 } from "@/types/database";
 import type { ProfileProject } from "@/types/team";
+import { rawRpc, table } from "./db";
 
 /**
  * Profiller — supabase_profiles.sql.
@@ -96,8 +97,8 @@ export const profileService = {
     if (update.bio !== undefined) payload.bio = update.bio.trim();
     if (update.skills !== undefined) payload.skills = update.skills.map((s) => s.trim()).filter(Boolean);
 
-    const { data, error } = await (supabase.from("profiles") as any)
-      .update(payload)
+    const { data, error } = await table("profiles")
+      .update(payload as never)
       .eq("id", userId)
       .select(PROFILE_COLUMNS)
       .single();
@@ -107,7 +108,7 @@ export const profileService = {
 
   /** Profil vitrini: kişinin sahibi / üyesi olduğu public, arşivsiz projeler (supabase_profile_projects.sql) */
   async getUserPublicProjects(userId: string): Promise<ProfileProject[]> {
-    const { data, error } = await (supabase.rpc as any)("get_user_public_projects", { p_user_id: userId });
+    const { data, error } = await rawRpc("get_user_public_projects", { p_user_id: userId });
     if (error) rethrow(error);
     return (data as ProfileProject[] | null) ?? [];
   },
@@ -116,7 +117,7 @@ export const profileService = {
   async getProfileByUsername(username: string): Promise<PublicProfile | null> {
     const value = normalizeUsername(username);
     if (!PROFILE_RULES.usernamePattern.test(value)) return null;
-    const { data, error } = await (supabase.rpc as any)("get_profile_by_username", { p_username: value });
+    const { data, error } = await rawRpc("get_profile_by_username", { p_username: value });
     if (error) rethrow(error);
     const rows = (data as PublicProfile[] | null) ?? [];
     return rows[0] ?? null;
@@ -126,7 +127,7 @@ export const profileService = {
   async searchProfiles(query: string, limit = 8): Promise<ProfileSearchResult[]> {
     const value = query.trim();
     if (value.length < 2) return [];
-    const { data, error } = await (supabase.rpc as any)("search_profiles", {
+    const { data, error } = await rawRpc("search_profiles", {
       p_query: value.slice(0, 40),
       p_limit: limit,
     });
@@ -138,7 +139,7 @@ export const profileService = {
   async isUsernameAvailable(username: string): Promise<boolean> {
     const value = normalizeUsername(username);
     if (!PROFILE_RULES.usernamePattern.test(value)) return false;
-    const { data, error } = await (supabase.rpc as any)("is_username_available", { p_username: value });
+    const { data, error } = await rawRpc("is_username_available", { p_username: value });
     if (error) rethrow(error);
     return data === true;
   },

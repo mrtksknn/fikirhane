@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { AppShell, AuroraBackground, Footer, GuestHeader, PageFallback } from "./components/layout";
+import { AppShell, AuroraBackground, ErrorBoundary, Footer, GuestHeader, PageFallback } from "./components/layout";
 // Giriş sayfası ana pakette: misafirin ilk ekranı beklemeden açılır
 import { LoginPage } from "./pages/login";
 import { AuthUser, AppPage } from "@/types";
@@ -143,24 +143,26 @@ export default function App() {
         transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
       >
         {/* Çıkış animasyonu sırasında eski sayfa eski adresle kalır */}
-        <Suspense fallback={<PageFallback />}>
-          <Routes location={location}>
-            <Route path="/login" element={authPage("login")} />
-            <Route path="/register" element={authPage("register")} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-            <Route path="/profile" element={<MyProfileRedirect />} />
-            <Route path="/u/:username" element={<ProfilePage />} />
-          </Routes>
-        </Suspense>
+        <ErrorBoundary scope="page" resetKey={pageKey}>
+          <Suspense fallback={<PageFallback />}>
+            <Routes location={location}>
+              <Route path="/login" element={authPage("login")} />
+              <Route path="/register" element={authPage("register")} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/explore" element={<ExplorePage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+              <Route path="/profile" element={<MyProfileRedirect />} />
+              <Route path="/u/:username" element={<ProfilePage />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </motion.div>
     </AnimatePresence>
   );
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden text-foreground">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip text-foreground">
       {/* Canlı aurora arka plan (tokens.css → --aurora-*) */}
       <AuroraBackground />
 

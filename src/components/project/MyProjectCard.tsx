@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Archive, Globe2, Lock, Users } from "lucide-react";
+import { descriptionSummary } from "@/lib/description";
 import { formatRelative } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS, type MyProject } from "@/types";
@@ -51,7 +52,7 @@ export const MyProjectCard: React.FC<MyProjectCardProps> = ({ project: p, index 
         </div>
 
         {p.description && (
-          <p className="relative z-10 mt-3 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
+          <p className="relative z-10 mt-3 line-clamp-2 text-sm text-muted-foreground">{descriptionSummary(p.description)}</p>
         )}
 
         <div className="relative z-10 mt-auto pt-5">

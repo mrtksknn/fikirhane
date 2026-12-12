@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { CalendarX2, ChevronLeft, ChevronRight, Flag, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, X } from "lucide-react";
 import { Button, Skeleton } from "@/components/ui";
 import {
   WEEKDAY_SHORT,
@@ -12,90 +12,20 @@ import {
   todayLocalISO,
 } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import type { TaskPriority } from "@/types";
+import { DayList, EmptyMonth, TaskChip } from "./TaskCalendarParts";
+import {
+  COL_SPAN,
+  COL_START,
+  MAX_LANES,
+  MAX_PER_DAY,
+  PRIORITY_DOT,
+  PRIORITY_RANK,
+  segmentsForWeek,
+  type CalendarTaskItem,
+  type TaskCalendarProps,
+} from "./taskCalendarModel";
 
-/** Takvimde bir görev (son tarihine yerleşir) */
-export interface CalendarTaskItem {
-  id: string;
-  /** Görev kodu, ör. "F-20" */
-  code: string;
-  title: string;
-  /** YYYY-MM-DD */
-  date: string;
-  done: boolean;
-  priority: TaskPriority;
-  /** İkincil bilgi: proje adı, durum… */
-  meta?: string;
-}
-
-/** Takvimde bir aralık şeridi (sprint) */
-export interface CalendarSpan {
-  id: string;
-  label: string;
-  /** YYYY-MM-DD */
-  start: string;
-  end: string;
-  /** İpucu / mobil listede ek bilgi (ör. proje adı) */
-  meta?: string;
-}
-
-export interface TaskCalendarProps {
-  /** Gösterilen ay: "YYYY-MM-01" */
-  month: string;
-  onMonthChange: (month: string) => void;
-  items: CalendarTaskItem[];
-  spans?: CalendarSpan[];
-  onOpen: (item: CalendarTaskItem) => void;
-  isLoading?: boolean;
-  /** Takvimin altındaki kısa not (ör. "3 tarihsiz görev takvimde görünmez") */
-  footnote?: React.ReactNode;
-  /** Sıkı görünüm (ekrana sığan sayfalar): gün başına 2 görev, 2 sprint şeridi, alçak satırlar */
-  compact?: boolean;
-}
-
-const MAX_PER_DAY = 3;
-const MAX_LANES = 3;
-
-// Tailwind sınıfları dinamik üretilemez: sütun başı ve genişliği sabit listeden seçilir
-const COL_START = ["col-start-1", "col-start-2", "col-start-3", "col-start-4", "col-start-5", "col-start-6", "col-start-7"];
-const COL_SPAN = ["col-span-1", "col-span-2", "col-span-3", "col-span-4", "col-span-5", "col-span-6", "col-span-7"];
-
-const PRIORITY_DOT: Record<TaskPriority, string> = {
-  yuksek: "bg-warning",
-  orta: "bg-primary",
-  dusuk: "bg-foreground/30",
-};
-
-const PRIORITY_RANK: Record<TaskPriority, number> = { yuksek: 0, orta: 1, dusuk: 2 };
-
-/** Haftaya düşen şerit parçası: hangi sütunda başlar, kaç gün sürer, uçları gerçek mi */
-interface SpanSegment {
-  span: CalendarSpan;
-  col: number;
-  length: number;
-  startsHere: boolean;
-  endsHere: boolean;
-  lane: number;
-}
-
-const segmentsForWeek = (week: string[], spans: CalendarSpan[]): SpanSegment[] => {
-  const first = week[0];
-  const last = week[6];
-  const overlapping = spans
-    .filter((s) => s.start <= last && s.end >= first)
-    .sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
-  const laneEnds: string[] = [];
-  return overlapping.map((span) => {
-    const from = span.start < first ? first : span.start;
-    const to = span.end > last ? last : span.end;
-    const col = week.indexOf(from);
-    const length = week.indexOf(to) - col + 1;
-    let lane = laneEnds.findIndex((end) => end < from);
-    if (lane === -1) lane = laneEnds.length;
-    laneEnds[lane] = to;
-    return { span, col, length, startsHere: span.start >= first, endsHere: span.end <= last, lane };
-  });
-};
+export type { CalendarSpan, CalendarTaskItem, TaskCalendarProps } from "./taskCalendarModel";
 
 /**
  * Aylık görev takvimi. Masaüstünde ay ızgarası (sprint şeritleri + gün başına en çok 3 görev,
@@ -407,75 +337,3 @@ export const TaskCalendar: React.FC<TaskCalendarProps> = ({
     </div>
   );
 };
-
-/** Izgaradaki küçük görev düğmesi */
-const TaskChip: React.FC<{ item: CalendarTaskItem; onOpen: (item: CalendarTaskItem) => void }> = ({ item, onOpen }) => (
-  <button
-    type="button"
-    onClick={() => onOpen(item)}
-    title={`${item.code} · ${item.title}${item.meta ? ` · ${item.meta}` : ""}`}
-    aria-label={`${item.code} ${item.title}${item.done ? ", tamamlandı" : ""}`}
-    className={cn(
-      "flex w-full min-w-0 items-start gap-1.5 rounded-md px-1.5 py-0.5 text-left text-xs leading-snug transition-colors duration-150 hover:bg-foreground/5",
-      item.done ? "text-muted-foreground line-through" : "text-foreground"
-    )}
-  >
-    <span
-      className={cn("mt-1 size-1.5 shrink-0 rounded-full", item.done ? "bg-success" : PRIORITY_DOT[item.priority])}
-      aria-hidden="true"
-    />
-    {/* Dar hücrede başlık iki satıra kadar sarar (tek satırda "F-34 Mo…" anlamsız kalıyordu) */}
-    <span className="line-clamp-2 min-w-0 break-words">
-      <span className="font-semibold tabular-nums">{item.code}</span> {item.title}
-    </span>
-  </button>
-);
-
-/** Bir günün görevleri (ve o günü kapsayan sprintler) — tam satırlar */
-const DayList: React.FC<{ items: CalendarTaskItem[]; spans?: CalendarSpan[]; onOpen: (item: CalendarTaskItem) => void }> = ({
-  items,
-  spans = [],
-  onOpen,
-}) => (
-  <div className="space-y-2">
-    {spans.length > 0 && (
-      <p className="flex flex-wrap items-center gap-1.5 text-xs text-primary">
-        <Flag className="size-3.5" aria-hidden="true" />
-        {spans.map((s) => `${s.label}${s.meta ? ` (${s.meta})` : ""}`).join(" · ")}
-      </p>
-    )}
-    {items.length === 0 ? (
-      <p className="text-sm text-muted-foreground">Bu güne tarihli görev yok.</p>
-    ) : (
-      <ul className="divide-y divide-hairline">
-        {items.map((it) => (
-          <li key={it.id}>
-            <button
-              type="button"
-              onClick={() => onOpen(it)}
-              className="flex w-full items-center gap-3 rounded-lg px-1 py-2.5 text-left transition-colors duration-150 hover:bg-foreground/5"
-            >
-              <span className={cn("size-2 shrink-0 rounded-full", it.done ? "bg-success" : PRIORITY_DOT[it.priority])} aria-hidden="true" />
-              <span className="min-w-0 flex-1">
-                <span className={cn("block truncate text-sm font-medium", it.done ? "text-muted-foreground line-through" : "text-foreground")}>
-                  {it.title}
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {it.code}
-                  {it.meta ? ` · ${it.meta}` : ""}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-);
-
-const EmptyMonth = () => (
-  <div className="flex items-center gap-3 rounded-tile bg-foreground/5 p-4">
-    <CalendarX2 className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-    <p className="text-sm text-muted-foreground">Bu ay son tarihli görev yok. Önceki ya da sonraki aya bakabilirsin.</p>
-  </div>
-);

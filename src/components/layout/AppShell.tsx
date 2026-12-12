@@ -12,7 +12,7 @@ export interface AppShellProps {
 /**
  * Giriş yapmış kullanıcının kabuğu.
  *   md+  : dar cam menü + içerik, ekranın ortasında yan yana.
- *          Menü sayfa kayarken yerinde kalır (sticky). Ölçüler: components.css → .app-frame / .app-rail
+ *          Menü sayfa kayarken yerinde kalır (sticky); bunun için kök sarmalayıcıda overflow-x-clip kullanılır, overflow-x-hidden sticky'yi bozar. Ölçüler: components.css → .app-frame / .app-rail
  *   md-  : sağ üstte başlıkla hizalı tema düğmesi (sayfayla kayar), altta sekmeli gezinme
  * Sayfalar kendi boşluğunu PageContainer ile verir.
  */

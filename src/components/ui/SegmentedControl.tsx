@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useScrollFade } from "@/hooks/useScrollFade";
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -20,7 +21,7 @@ export interface SegmentedControlProps<T extends string> {
 
 /**
  * Tek seçimli segment (filtre sekmeleri). Radyo grubu olarak okunur; ok tuşlarıyla gezilir.
- * Seçili arka plan kobalt ışığıyla bir seçenekten diğerine kayar.
+ * Seçili arka plan duman ışığıyla bir seçenekten diğerine kayar.
  */
 export function SegmentedControl<T extends string>({
   label,
@@ -31,6 +32,8 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   const layoutId = useId();
+  const { ref, revealActive } = useScrollFade<HTMLDivElement>();
+  useEffect(() => revealActive('[aria-checked="true"]'), [value, revealActive]);
 
   const move = (dir: 1 | -1) => {
     const i = options.findIndex((o) => o.value === value);
@@ -40,9 +43,10 @@ export function SegmentedControl<T extends string>({
 
   return (
     <div
+      ref={ref}
       role="radiogroup"
       aria-label={label}
-      className={cn("glass-control no-scrollbar inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1", className)}
+      className={cn("glass-control no-scrollbar scroll-fade-x inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1", className)}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") move(1);
         if (e.key === "ArrowLeft") move(-1);

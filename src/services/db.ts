@@ -50,6 +50,9 @@ export const fail = (e: DbError, opts: FailOptions): never => {
 
 type LooseRpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: DbError | null }>;
 
+/** Ham RPC çağrısı: hatayı çevirmeden döner (kendi hata eşlemesi olan servisler için) */
+export const rawRpc = (fn: string, args: Record<string, unknown>) => (supabase.rpc as unknown as LooseRpc)(fn, args);
+
 /** RPC çağrısı; hata `fail` ile çevrilir */
 export const rpc = async <T>(fn: string, args: Record<string, unknown>, opts: FailOptions): Promise<T> => {
   const { data, error } = await (supabase.rpc as unknown as LooseRpc)(fn, args);

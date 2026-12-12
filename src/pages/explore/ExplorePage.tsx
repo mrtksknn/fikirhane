@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowDownUp, Compass, SearchX } from "lucide-react";
 import { PageContainer } from "@/components/layout";
-import { Alert, Button, DropdownSelect, EmptyState, PageHeader, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
+import { Alert, Button, DropdownSelect, EmptyState, ListNote, PageHeader, SearchInput, SegmentedControl, Skeleton, toast } from "@/components/ui";
 import { SocialSetupRequiredError, socialService, type ExploreQuery, type ExploreSort, type PublicProject } from "@/services";
 import { useAuth } from "@/context";
-import { useDebouncedValue } from "@/hooks";
+import { useAsync, useDebouncedValue } from "@/hooks";
 import { PROJECT_STAGES, STAGE_LABELS, type ProjectStage } from "@/types";
 import { ExploreCard } from "./components/ExploreCard";
 
@@ -56,14 +56,8 @@ export const ExplorePage: React.FC = () => {
   const [input, setInput] = useState(query);
   const debouncedInput = useDebouncedValue(input.trim(), 300);
 
-  const [projects, setProjects] = useState<PublicProject[]>([]);
-  const [counts, setCounts] = useState<Partial<Record<ProjectStage, number>> | null>(null);
-  const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [error, setError] = useState<"setup" | "network" | null>(null);
   const [liking, setLiking] = useState<string | null>(null);
-  const requestId = useRef(0);
 
   /** Adresi günceller (geçmişe yeni kayıt eklemez); varsayılan değerler adrese yazılmaz */
   const update = useCallback(
@@ -99,39 +93,39 @@ export const ExplorePage: React.FC = () => {
     [query, stage, sort]
   );
 
-  const loadFirst = useCallback(async () => {
-    const id = ++requestId.current;
-    setLoading(true);
-    setError(null);
-    try {
+  // İlk sayfa + aşama sayıları; süzgeç değişince eski istek yok sayılır (useAsync)
+  const listKey = `${query}|${stage}|${sort}`;
+  const first = useAsync(
+    async () => {
       const [rows, stageCounts] = await Promise.all([fetchPage(0), socialService.getStageCounts(query)]);
-      if (id !== requestId.current) return; // daha yeni bir istek var
-      setProjects(rows);
-      setHasMore(rows.length === PAGE_SIZE);
-      setCounts(stageCounts);
-    } catch (err) {
-      if (id !== requestId.current) return;
-      setError(err instanceof SocialSetupRequiredError ? "setup" : "network");
-    } finally {
-      if (id === requestId.current) setLoading(false);
-    }
-  }, [fetchPage, query]);
+      return { rows, counts: stageCounts, hasMore: rows.length === PAGE_SIZE };
+    },
+    [listKey]
+  );
+  const keyRef = useRef(listKey);
+  keyRef.current = listKey;
 
-  useEffect(() => {
-    loadFirst();
-  }, [loadFirst]);
+  const projects = first.data?.rows ?? [];
+  const counts = first.data?.counts ?? null;
+  const hasMore = first.data?.hasMore ?? false;
+  const loading = first.isLoading;
+  const error: "setup" | "network" | null =
+    first.status === "error" ? (first.error instanceof SocialSetupRequiredError ? "setup" : "network") : null;
+  const loadFirst = first.reload;
+  const setProjects = (update: (list: PublicProject[]) => PublicProject[]) =>
+    first.setData((d) => ({ counts: d?.counts ?? {}, hasMore: d?.hasMore ?? false, rows: update(d?.rows ?? []) }));
 
   const loadMore = async () => {
-    const id = requestId.current;
+    const key = keyRef.current;
     setLoadingMore(true);
     try {
       const rows = await fetchPage(projects.length);
-      if (id !== requestId.current) return;
-      setHasMore(rows.length === PAGE_SIZE);
+      if (key !== keyRef.current) return; // bu arada süzgeç değişti
       // Bu arada yeni proje eklendiyse aynı proje iki kez gelmesin
-      setProjects((list) => {
+      first.setData((d) => {
+        const list = d?.rows ?? [];
         const seen = new Set(list.map((p) => p.id));
-        return [...list, ...rows.filter((r) => !seen.has(r.id))];
+        return { counts: d?.counts ?? {}, hasMore: rows.length === PAGE_SIZE, rows: [...list, ...rows.filter((r) => !seen.has(r.id))] };
       });
     } catch {
       toast.error("Daha fazla proje yüklenemedi.");
@@ -258,6 +252,27 @@ export const ExplorePage: React.FC = () => {
                 />
               ))}
             </ul>
+          )}
+
+          {!loading && !hasMore && projects.length > 0 && projects.length <= 4 && (
+            <ListNote
+              summary={[
+                `${projects.length} proje`,
+                stage !== "all" ? STAGE_LABELS[stage] : "tüm aşamalar",
+                query ? `“${query}” araması` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            >
+              {(stage !== "all" || query) && (
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  Süzgeçleri temizle
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={() => navigate("/projects")}>
+                Projeni burada paylaş
+              </Button>
+            </ListNote>
           )}
 
           {hasMore && !loading && (

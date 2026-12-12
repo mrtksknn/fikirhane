@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { STAGE_LABELS, type ProjectStage } from "@/types";
 
-/** Aşama → ton (durum renkleri kısık; kıvılcım kullanılmaz) */
+/** Aşama → ton (durum renkleri kısık; mercan kullanılmaz) */
 const TONES: Record<ProjectStage, { badge: string; dot: string; pulse?: boolean }> = {
   planlama: { badge: "bg-primary/10 text-primary border-primary/20", dot: "bg-primary" },
   aktif: { badge: "bg-success/10 text-success border-success/20", dot: "bg-success", pulse: true },

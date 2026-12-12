@@ -1,6 +1,7 @@
 import React from "react";
 import { CalendarDays, ExternalLink, Flag, Target, Users } from "lucide-react";
 import { Avatar, Button } from "@/components/ui";
+import { DescriptionText } from "@/components/project";
 import { formatDate, formatRelative } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { ProjectInfo, TeamMember } from "@/types";
@@ -62,11 +63,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 </Button>
               )}
             </div>
-            <p className="mt-3 max-w-measure whitespace-pre-line text-body text-foreground/90">
-              {project.description || (
-                <span className="text-muted-foreground">Henüz açıklama eklenmedi.</span>
-              )}
-            </p>
+            {project.description ? (
+              <DescriptionText text={project.description} className="mt-3 max-w-measure text-body text-foreground/90" />
+            ) : (
+              <p className="mt-3 max-w-measure text-body text-muted-foreground">Henüz açıklama eklenmedi.</p>
+            )}
             {project.tags.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Etiketler">
                 {project.tags.map((t) => (

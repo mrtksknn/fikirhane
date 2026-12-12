@@ -7,3 +7,4 @@ export * from "./Footer";
 export * from "./PageContainer";
 export * from "./navigation";
 export * from "./PageFallback";
+export * from "./ErrorBoundary";

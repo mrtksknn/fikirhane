@@ -25,7 +25,7 @@ const SIZES = {
   lg: "size-16 text-xl",
 };
 
-/** Baş harf avatarı — kobalt marka yüzeyi (components.css → .brand-surface) */
+/** Baş harf avatarı — duman marka yüzeyi (components.css → .brand-surface) */
 export const Avatar: React.FC<AvatarProps> = ({ name, size = "sm", className, labelled }) => (
   <span
     className={cn(

@@ -155,7 +155,7 @@ const config: Config = {
         "glow": "0 0 20px -5px hsl(var(--primary) / 0.4)",
         // Nötr, ofsetli derinlik — renkli parlama yok
         "button": "0 1px 2px 0 hsl(var(--foreground) / 0.12), 0 4px 12px -4px hsl(var(--foreground) / 0.18)",
-        // Seçili kobalt öğe (sekme, segment) altındaki yumuşak ışık
+        // Seçili duman öğe (sekme, segment) altındaki yumuşak ışık
         "brand-soft": "0 1px 2px hsl(var(--foreground) / 0.06), 0 6px 16px -8px hsl(var(--primary) / 0.45)",
       },
       transitionTimingFunction: {

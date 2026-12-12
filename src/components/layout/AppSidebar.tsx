@@ -155,7 +155,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({ user, onLogout }) => {
   );
 };
 
-/** Köşedeki kıvılcım sayı rozeti (adı aria-label söyler) */
+/** Köşedeki mercan sayı rozeti (adı aria-label söyler) */
 const CountBadge: React.FC<{ count: number }> = ({ count }) => (
   <span
     className="absolute -right-1 -top-1 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-cta px-1 text-micro font-semibold tabular-nums text-cta-foreground ring-2 ring-background"

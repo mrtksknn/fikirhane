@@ -1,6 +1,7 @@
 import React from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useScrollFade } from "@/hooks/useScrollFade";
 import type { WorkFilter } from "../workload";
 
 const ITEMS: { id: WorkFilter; label: string; full: string }[] = [
@@ -23,11 +24,14 @@ export interface FilterChipsProps {
  * Metrik kartı değil; renk yalnızca gerçekten gecikmiş iş varsa görünür.
  * Telefonda satır yana kayar, masaüstünde tek satırda durur.
  */
-export const FilterChips: React.FC<FilterChipsProps> = ({ counts, active, onChange, isLoading, className }) => (
+export const FilterChips: React.FC<FilterChipsProps> = ({ counts, active, onChange, isLoading, className }) => {
+  const { ref } = useScrollFade<HTMLDivElement>();
+  return (
   <div
+    ref={ref}
     role="group"
     aria-label="Görev süzgeçleri"
-    className={cn("no-scrollbar -mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 py-0.5 md:mx-0 md:px-0", className)}
+    className={cn("no-scrollbar scroll-fade-x -mx-4 flex shrink-0 gap-2 overflow-x-auto px-4 py-0.5 md:mx-0 md:px-0", className)}
   >
     {ITEMS.map(({ id, label, full }) => {
       const n = counts[id];
@@ -61,4 +65,5 @@ export const FilterChips: React.FC<FilterChipsProps> = ({ counts, active, onChan
       );
     })}
   </div>
-);
+  );
+};

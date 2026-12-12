@@ -8,8 +8,8 @@ import type { ComponentSize, ComponentVariant } from "@/types";
  * FikirHane Button — sistemdeki tüm eylem butonlarının tek standardı.
  *
  * VARYANT (60-30-10 ile eşleşir)
- *   primary      10 · Kıvılcım — sayfa/panel başına TEK ana eylem
- *   secondary    30 · Kobalt  — ikincil eylem ("Filtreleri temizle", "Kayıt ol")
+ *   primary      10 · Mercan — sayfa/panel başına TEK ana eylem
+ *   secondary    30 · Duman   — ikincil eylem ("Filtreleri temizle", "Kayıt ol")
  *   outline      60 · Porselen — nötr eylem (OAuth, "Tekrar dene")
  *   ghost        60 · zeminsiz — araç çubuğu, menü, ikon butonları
  *   destructive  durum       — geri alınamaz eylemler
@@ -41,7 +41,7 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children">
 }
 
 const variantStyles: Record<ComponentVariant, string> = {
-  // 10 · Kıvılcım: düz amber, tek ana eylem (components.css → .btn-spark)
+  // 10 · Mercan: düz ton, tek ana eylem (components.css → .btn-spark)
   primary:
     "btn-spark bg-cta text-cta-foreground font-semibold",
   secondary:
